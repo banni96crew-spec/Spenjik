@@ -56,6 +56,8 @@ Target platforms for MVP	Windows / Linux
 Web export	Optional later
 Persistence	No campaign persistence in MVP
 
+Для сюжетной версии предусмотрена [фракционная прогрессия](22_FACTION_PROGRESSION.md). За квест требуется одно очко лояльности фракции. Квест можно заработать одним призовым местом или двумя третьими местами за её столом. Его выполнение открывает вид карты для покупки в будущих партиях. Сюжетная игра передаёт аркаде выбранного персонажа и стол.
+
 ## 3. Core Player Fantasy
 
 The player is trying to dominate a small criminal turf war by making better tactical decisions than three AI rivals.

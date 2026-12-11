@@ -1,0 +1,252 @@
+[gd_scene load_steps=11 format=3 uid="uid://c8tabletopbg01"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/tabletop/table_wood_border.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/tabletop/table_felt_green_worn.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/ui/tabletop/table_felt_center_glow.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/ui/tabletop/table_wear_scratches.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/ui/tabletop/table_vignette.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/ui/tabletop/prop_shadow_blob.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/ui/tabletop/prop_cigarettes.png" id="7"]
+[ext_resource type="Texture2D" path="res://assets/ui/tabletop/prop_ashtray.png" id="8"]
+[ext_resource type="Texture2D" path="res://assets/ui/tabletop/prop_money_stack.png" id="9"]
+[ext_resource type="Texture2D" path="res://assets/ui/tabletop/prop_receipt.png" id="10"]
+
+[node name="TabletopBackground" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="FeltBase" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.11, 0.075, 0.05, 1)
+
+[node name="FeltSurface" type="TextureRect" parent="."]
+modulate = Color(0.6, 0.42, 0.28, 0.85)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 68.0
+offset_top = 60.0
+offset_right = -68.0
+offset_bottom = -60.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("4")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="FeltCenterGlow" type="TextureRect" parent="."]
+modulate = Color(1, 0.88, 0.68, 0.42)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 68.0
+offset_top = 60.0
+offset_right = -68.0
+offset_bottom = -60.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="WoodBorder" type="TextureRect" parent="."]
+modulate = Color(0.72, 0.62, 0.5, 0.85)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("1")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="WearOverlay" type="TextureRect" parent="."]
+modulate = Color(0.85, 0.78, 0.7, 0.28)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 68.0
+offset_top = 60.0
+offset_right = -68.0
+offset_bottom = -60.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("4")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Vignette" type="TextureRect" parent="."]
+modulate = Color(1, 1, 1, 0.25)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("5")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Props" type="Control" parent="."]
+z_index = 2
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="CigarettesShadow" type="TextureRect" parent="Props"]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = -118.0
+offset_right = 138.0
+offset_bottom = -58.0
+grow_vertical = 0
+mouse_filter = 2
+texture = ExtResource("6")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Cigarettes" type="TextureRect" parent="Props"]
+modulate = Color(0.92, 0.9, 0.86, 0)
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = -124.0
+offset_right = 124.0
+offset_bottom = -49.0
+grow_vertical = 0
+mouse_filter = 2
+rotation = -0.17
+pivot_offset = Vector2(55, 37)
+texture = ExtResource("7")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="AshtrayShadow" type="TextureRect" parent="Props"]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 108.0
+offset_top = -108.0
+offset_right = 198.0
+offset_bottom = -48.0
+grow_vertical = 0
+mouse_filter = 2
+texture = ExtResource("6")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Ashtray" type="TextureRect" parent="Props"]
+modulate = Color(0.9, 0.88, 0.84, 0)
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 104.0
+offset_top = -112.0
+offset_right = 189.0
+offset_bottom = -42.0
+grow_vertical = 0
+mouse_filter = 2
+texture = ExtResource("8")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="MoneyShadow" type="TextureRect" parent="Props"]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -168.0
+offset_top = 52.0
+offset_right = -38.0
+offset_bottom = 112.0
+grow_horizontal = 0
+mouse_filter = 2
+texture = ExtResource("6")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="MoneyStack" type="TextureRect" parent="Props"]
+modulate = Color(0.94, 0.92, 0.88, 0)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -172.0
+offset_top = 48.0
+offset_right = -42.0
+offset_bottom = 108.0
+grow_horizontal = 0
+mouse_filter = 2
+rotation = 0.1
+pivot_offset = Vector2(65, 30)
+texture = ExtResource("9")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ReceiptShadow" type="TextureRect" parent="Props"]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -156.0
+offset_top = 118.0
+offset_right = -46.0
+offset_bottom = 248.0
+grow_horizontal = 0
+mouse_filter = 2
+texture = ExtResource("6")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Receipt" type="TextureRect" parent="Props"]
+modulate = Color(0.9, 0.86, 0.8, 0)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -160.0
+offset_top = 112.0
+offset_right = -50.0
+offset_bottom = 242.0
+grow_horizontal = 0
+mouse_filter = 2
+rotation = -0.21
+pivot_offset = Vector2(55, 65)
+texture = ExtResource("10")
+expand_mode = 1
+stretch_mode = 5

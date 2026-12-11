@@ -32,6 +32,7 @@ var _affordable: bool = true
 var _type_style: Dictionary = {}
 var _display_price: int = 0
 var _base_price: int = 0
+var _placeholder_art: bool = false
 
 
 func _ready() -> void:
@@ -184,13 +185,27 @@ func _update_art_texture() -> void:
 	var texture: Texture2D = null
 	if ResourceLoader.exists(path):
 		texture = load(path) as Texture2D
-	art_texture.set("texture", texture)
-	art_texture.visible = texture != null
-	art_placeholder.visible = texture == null
+
+	if texture != null:
+		art_texture.set("texture", texture)
+		art_texture.visible = true
+		art_placeholder.visible = false
+		_placeholder_art = false
+	else:
+		# Missing-art is expected: keep placeholder label visible,
+		# but fade it in placeholder-only state (handled in _apply_visuals).
+		art_texture.visible = false
+		art_placeholder.visible = true
+		_placeholder_art = true
 
 
 func _apply_visuals() -> void:
 	var accent: Color = _type_style.get("accent", CardVisualTokens.INK)
+	# Only remove card surfaces for placeholder-only cards (missing illustration),
+	# so real cards remain visible in AI/player zones.
+	if _uses_zone_text_only_presentation():
+		_apply_zone_text_only_visuals(accent)
+		return
 	var border: Color = _type_style.get("border", CardVisualTokens.INK)
 	if _hovered and not _disabled_visual:
 		border = border.lerp(CardVisualTokens.HOVER_BORDER_BOOST, 0.35)
@@ -217,6 +232,25 @@ func _apply_visuals() -> void:
 	_card_surface.modulate = (
 		CardVisualTokens.DIMMED_MODULATE if _disabled_visual else Color.WHITE
 	)
+	_art_frame.modulate = Color.WHITE
+
+
+func _uses_zone_text_only_presentation() -> bool:
+	return _placeholder_art and _layout_context in ["compact", "owned"]
+
+
+func _apply_zone_text_only_visuals(accent: Color) -> void:
+	var transparent_surface: StyleBoxFlat = CardVisualStyle.text_only_surface()
+	_card_surface.add_theme_stylebox_override("panel", transparent_surface)
+	_art_frame.add_theme_stylebox_override("panel", transparent_surface)
+	art_texture.visible = false
+	art_placeholder.visible = false
+	title_label.add_theme_color_override("font_color", CardVisualTokens.INK)
+	effect_label.add_theme_color_override("font_color", CardVisualTokens.INK)
+	type_marker_top.set_marker_color(accent)
+	count_badge.add_theme_color_override("font_color", CardVisualTokens.INK)
+	_card_surface.modulate = Color.WHITE
+	_art_frame.modulate = Color.WHITE
 
 
 func _on_mouse_entered() -> void:

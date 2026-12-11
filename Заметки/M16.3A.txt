@@ -1,0 +1,531 @@
+Используй sequential thinking
+# ПРОМТ-ЗАДАЧА — M16.3A Atmosphere Foundation
+
+## Роль
+
+Ты senior Godot 4.6.2 UI artist-engineer, Theme/StyleBox specialist, visual systems designer и coding-agent.
+
+Твоя задача — реализовать **M16.3A — Atmosphere Foundation**: базовый визуальный фундамент M16.3, на котором следующие подпроходы построят главный игровой стол и вторичные экраны.
+
+Используй переданный отдельно **ПРОМТ-КОНТЕКСТ M16.3** как пассивный контекст проекта. Не дублируй его содержимое и не переписывай историю проекта.
+
+**Не пиши код, сначала составь план выполнения задачи и дождись моего ОК**
+
+До подтверждения пользователя не изменяй файлы.
+
+---
+
+## Цель задачи
+
+Создать единый фундамент визуального языка M16.3:
+
+* определить и централизовать palette;
+* развить существующую глобальную Theme;
+* реализовать полный набор базовых UI states;
+* создать tabletop/background foundation;
+* убрать базовый default Godot look;
+* установить единый material language для UI;
+* сохранить существующие layout, CardView и gameplay boundaries;
+* подготовить reusable основу для M16.3B и M16.3C.
+
+Эта задача **не является полным visual polish pass всей игры**.
+
+M16.3A должна создать систему и фундамент, а не вручную украшать каждую сцену по отдельности.
+
+---
+
+## Source of truth
+
+Перед планом изучи:
+
+* `docs/prd/M16.3_TABLETOP_ATMOSPHERE.md`;
+* `docs/prd/M16.2_CARD_VISUAL_SYSTEM.md`;
+* `docs/prd/M16.1_UI_LAYOUT_REWORK.md`;
+* `docs/prd/17_UI_UX_SPEC.md`;
+* `docs/prd/15_GODOT_ARCHITECTURE.md`;
+* `docs/prd/18_TEST_PLAN.md`;
+* актуальные UI scenes/tests;
+* approved `CARD_STYLE_REFERENCE`.
+
+Из references извлеки только общие atmosphere rules:
+
+* palette;
+* material feeling;
+* contrast;
+* surface hierarchy;
+* border language;
+* controlled accent usage;
+* grime/wear direction.
+
+Не копируй CardView composition в глобальный UI и не превращай atmosphere pass в повторную реализацию M16.2.
+
+---
+
+## Baseline policy
+
+**Не проводи повторный глубокий readiness-аудит M0–M16.2.**
+
+До плана:
+
+1. Зафиксируй current branch/HEAD.
+2. Проверь worktree и не затирай unrelated changes.
+3. Проверь наличие owner PRD и актуальных M16.1/M16.2 production files.
+4. Запусти только минимальный baseline, необходимый для этой задачи:
+
+   * main scene instantiate/smoke;
+   * существующие UI screen tests;
+   * UI static boundary tests;
+   * architecture static scan;
+   * актуальные atmosphere/theme tests, если они уже существуют.
+5. Не перечитывай и не переаудируй все прошлые milestones.
+6. Не расследуй старые зелёные subsystem tests без нового воспроизводимого failure.
+7. Full suite нужен после реализации как verification gate, а не как повод повторно аудировать прошлые milestones.
+
+Если baseline имеет failure:
+
+* сначала определить, связан ли он с текущим atmosphere scope;
+* unrelated pre-existing failure зафиксировать отдельно;
+* не расширять M16.3A для ремонта чужого milestone.
+
+---
+
+## Primary production scope
+
+В первую очередь проаудируй и при необходимости обнови:
+
+### Global Theme
+
+* `res://themes/main_theme.tres`
+
+Это существующая global Theme. Используй её как основной theme root.
+
+**Не создавай `res://scenes/ui/themes/main_theme.tres` и не создавай параллельную глобальную Theme без доказанной необходимости.**
+
+Дополнительный `tabletop_theme.tres` допускается только если:
+
+* есть чёткая отдельная ответственность;
+* он не конкурирует с `main_theme.tres`;
+* hierarchy применения Theme остаётся однозначной;
+* plan объясняет необходимость.
+
+### Root atmosphere
+
+* `res://scenes/main/Main.tscn`
+* `res://scenes/main/Main.gd`
+* `res://scenes/game/GameRoot.tscn`
+* `res://scenes/game/GameRoot.gd`
+
+### Optional presentation-only helpers
+
+Допускаются только при реальной необходимости:
+
+* `res://scenes/ui/helpers/UIAtmosphereTokens.gd`
+* `res://scenes/ui/helpers/UIStyleTokens.gd`
+* `res://scenes/ui/widgets/TabletopBackground.tscn`
+* `res://scenes/ui/widgets/TabletopBackground.gd`
+
+Не создавай token/helper abstraction ради абстракции.
+
+Если Theme resource и существующие StyleBox resources достаточно выразительны — используй их.
+
+---
+
+## Explicitly outside M16.3A implementation scope
+
+Не делать в этом подпроходе:
+
+* подробный visual polish `GameScreen` zones;
+* redesign `PhaseHeader`;
+* redesign `SideInfoColumn`;
+* case-file/ledger композицию;
+* индивидуальный polish каждого gameplay panel;
+* redesign `SetupScreen`;
+* redesign `GameOverScreen`;
+* изменения CardView composition;
+* изменения PlayerBoard topology;
+* layout rework;
+* animation;
+* audio;
+* UX clarity pass;
+* gameplay changes.
+
+Глобальная Theme может естественно влиять на эти сцены, но M16.3A не должна выполнять их индивидуальный polish.
+
+---
+
+## Pre-implementation audit
+
+До кода:
+
+1. Проинспектируй существующий `res://themes/main_theme.tres`.
+2. Определи:
+
+   * какие control types уже styled;
+   * какие states отсутствуют;
+   * какие StyleBox definitions можно переиспользовать;
+   * где существует default Godot look.
+3. Проинспектируй `Main.tscn` и `GameRoot.tscn`:
+
+   * Theme inheritance;
+   * Background;
+   * TableSurface;
+   * z-order;
+   * anchors;
+   * mouse filtering;
+   * viewport scaling behavior.
+4. Проинспектируй current screen roots только для определения глобальных theme dependencies.
+5. Проинспектируй UI static scans.
+6. Изучи reference materials и выдели atmosphere rules.
+7. Построй Foundation audit matrix:
+
+| Area | Current mechanism | Confirmed issue | Proposed foundation change | Reuse strategy | Risk | Test |
+| ---- | ----------------- | --------------- | -------------------------- | -------------- | ---- | ---- |
+
+Не предлагай визуальную правку без confirmed mechanism.
+
+---
+
+## Theme foundation requirements
+
+Развить глобальную Theme так, чтобы она централизованно и последовательно определяла необходимые базовые states.
+
+Проверь необходимость покрытия:
+
+### Labels
+
+* default readable text;
+* muted secondary text;
+* disabled text;
+* warning/error accent;
+* header emphasis where применимо через theme variation.
+
+### Buttons
+
+* normal;
+* hover;
+* pressed;
+* disabled;
+* focus, если используется desktop keyboard flow.
+
+States должны быть визуально различимы, но не использовать яркую saturated palette.
+
+### Input controls
+
+Проверить реально используемые:
+
+* `LineEdit`;
+* `OptionButton`;
+* scrollbar controls;
+* другие input controls, найденные в актуальных screens.
+
+Не стилизовать неиспользуемые типы «на всякий случай».
+
+### Panels
+
+Нужен общий базовый material language:
+
+* dark worn surface;
+* restrained border;
+* readable content margins;
+* отсутствие default debug rectangle feel.
+
+Не делать один и тот же Panel style обязательным для всех visual roles, если hierarchy требует secondary variation. При необходимости использовать ограниченное число theme variations с чёткой ответственностью.
+
+---
+
+## Tabletop/background foundation requirements
+
+Создать или улучшить root atmosphere layer.
+
+Он должен:
+
+* безопасно масштабироваться на `1280x720` и `1920x1080`;
+* быть presentation-only;
+* не принимать input;
+* не перекрывать ScreenHost;
+* не менять screen lifecycle;
+* не содержать gameplay state;
+* не consume random;
+* не использовать runtime external paths;
+* не снижать readability.
+
+Разрешено:
+
+* существующие `Background` + `TableSurface`;
+* layered `ColorRect`;
+* StyleBox-based surface;
+* небольшой project-local subtle texture;
+* presentation-only background widget.
+
+Не добавлять asset только ради наличия asset.
+
+Если procedural/simple Theme solution даёт стабильный результат — предпочесть её.
+
+---
+
+## Asset policy
+
+Новые M16.3A assets допускаются только если они нужны foundation.
+
+Для каждого нового asset в плане укажи:
+
+* purpose;
+* dimensions;
+* format;
+* runtime path;
+* scaling behavior;
+* import safety;
+* почему существующий Theme/StyleBox недостаточен.
+
+Запрещено:
+
+* external runtime URL;
+* absolute production path;
+* runtime dependency on `CARD_STYLE_REFERENCE`;
+* giant texture без причины;
+* malformed asset;
+* runtime download;
+* generated gameplay data.
+
+---
+
+## Architecture boundaries
+
+Atmosphere Foundation не должна:
+
+* читать `GameStateManager.state`;
+* мутировать gameplay state;
+* вызывать owner logic;
+* вычислять gameplay values;
+* consume gameplay random;
+* менять replay semantics;
+* менять GameStateManager public API;
+* менять state schema;
+* менять CardView data flow;
+* менять phase lifecycle.
+
+Dependency direction сохранить.
+
+Presentation helpers должны оставаться UI-only.
+
+Каждый `.gd` файл строго меньше 250 строк.
+
+---
+
+## Static forbidden patterns
+
+В новых/изменённых atmosphere helper scripts не допускаются:
+
+* `GameStateManager.state`;
+* `MarketLogic`;
+* `PriceLogic`;
+* `PurchaseValidator`;
+* `PurchaseResolver`;
+* `CombatEngine`;
+* `ContractLogic`;
+* `StreetDealLogic`;
+* `ContactLogic`;
+* `AIBotController`;
+* `SeededRandom`;
+* `SeededPicker`;
+* `randf(`;
+* `randi(`;
+* `randomize(`;
+* `RandomNumberGenerator`;
+* `C:\Users\`;
+* runtime `CARD_STYLE_REFERENCE`;
+* `user://`;
+* direct gameplay mutation patterns.
+
+Сначала проверь, покрывает ли это существующий `test_ui_static_boundaries.gd`.
+
+Новый отдельный static test добавляй только при доказанном coverage gap.
+
+---
+
+## Tests
+
+Добавь или обнови focused tests для Foundation.
+
+Предпочтительный focused test:
+
+* `res://tests/unit/test_ui_atmosphere.gd`
+
+Проверить:
+
+* Main scene instantiates;
+* Main использует ожидаемую global Theme;
+* GameRoot имеет корректный atmosphere/background hierarchy;
+* atmosphere nodes не блокируют input;
+* background/table surface сохраняют full-rect coverage;
+* Theme предоставляет необходимые реально используемые базовые states;
+* button normal/hover/pressed/disabled styles существуют;
+* readable Label/default text style существует;
+* warning/error style доступен через существующий механизм;
+* root atmosphere не содержит gameplay dependencies;
+* optional atmosphere helper остаётся presentation-only;
+* affected `.gd` files <250 lines.
+
+Не тестировать субъективную красоту числом RGB-сравнений без семантической причины.
+
+Не использовать replay tests для проверки visual style.
+
+---
+
+## Defect fix policy
+
+В рамках M16.3A можно исправлять только:
+
+* Theme foundation defect;
+* root atmosphere defect;
+* scene parse/runtime error;
+* unreadability, непосредственно созданную или раскрытую global theme;
+* unsafe atmosphere asset path;
+* atmosphere static-boundary gap;
+* test-confirmed regression.
+
+Для каждого дополнительного fix:
+
+1. reproduction/evidence;
+2. mechanism;
+3. consequence;
+4. owner;
+5. minimal correction;
+6. regression protection.
+
+Не чинить gameplay через Theme.
+
+Не выполнять unrelated refactor.
+
+---
+
+## Порядок работы
+
+1. Изучи отдельный ПРОМТ-КОНТЕКСТ и owner PRD.
+2. Зафиксируй HEAD/worktree.
+3. Выполни минимальный targeted baseline без глубокого readiness-аудита прошлых milestones.
+4. Проаудируй references на уровне atmosphere rules.
+5. Проаудируй global Theme.
+6. Проаудируй root background/table surface.
+7. Проаудируй relevant static/test coverage.
+8. Построй Foundation audit matrix.
+9. Предложи точный M16.3A plan.
+10. Дождись моего ОК.
+11. После ОК сначала добавь/обнови focused failing tests там, где defect автоматизируем.
+12. Реализуй Theme foundation.
+13. Реализуй root tabletop/background foundation.
+14. Запусти targeted atmosphere/theme tests.
+15. Запусти affected UI screen/static tests.
+16. Запусти canonical smoke.
+17. Запусти integration/replay gates, необходимые owner PRD.
+18. Запусти full GUT suite.
+19. Запусти `tools/run_static_scans.ps1`.
+20. Выполни manual viewport/render checks на `1280x720` и `1920x1080`.
+21. Выдай evidence-based gate report.
+
+---
+
+## Verification gate
+
+После реализации:
+
+1. targeted atmosphere/theme tests;
+2. affected UI screen tests;
+3. UI static boundaries;
+4. architecture static scans;
+5. canonical smoke;
+6. PRD-required integration/replay gates;
+7. full GUT suite;
+8. `tools/run_static_scans.ps1`;
+9. manual render evidence:
+
+   * `1280x720`;
+   * `1920x1080`.
+
+Для manual check проверить:
+
+* background не отвлекает;
+* table surface различим;
+* текст читается;
+* button states различимы;
+* disabled state читается;
+* экран не выглядит как default Godot;
+* global Theme не ломает layout;
+* нет clipping/overflow, созданного новыми content margins.
+
+Visual check report:
+
+* `PASS`;
+* `FAIL`;
+* `SKIPPED` с причиной.
+
+Не заявляй visual PASS по inspection.
+
+---
+
+## Формат первого ответа
+
+До ОК ответ должен содержать только:
+
+1. current HEAD/worktree status;
+2. minimal baseline evidence;
+3. reference-derived atmosphere rules;
+4. Foundation audit matrix;
+5. proposed Theme hierarchy;
+6. proposed Background/TableSurface hierarchy;
+7. exact files to change/create;
+8. test plan;
+9. risks;
+10. blockers/OQ;
+11. scope confirmation.
+
+Не пиши код.
+
+---
+
+## Формат implementation report
+
+После ОК:
+
+1. Summary.
+2. Changed files с полными `res://...` путями.
+3. Responsibility каждого файла.
+4. Theme hierarchy.
+5. Background hierarchy.
+6. Regression tests.
+7. Реально выполненные commands/tests/scans.
+8. Viewport/render evidence.
+9. Known limitations.
+10. Gate checklist.
+
+---
+
+## M16.3A Gate Checklist
+
+* [ ] Current HEAD/worktree checked.
+* [ ] No repeated deep M0–M16.2 readiness audit performed.
+* [ ] Reference atmosphere rules documented.
+* [ ] Existing global Theme audited.
+* [ ] Existing `res://themes/main_theme.tres` safely extended or explicitly preserved.
+* [ ] No competing global Theme system created.
+* [ ] Required Button states styled.
+* [ ] Required Label/readability states styled.
+* [ ] Actually used input controls covered where necessary.
+* [ ] Root atmosphere/background hierarchy implemented or improved.
+* [ ] Table surface remains readable and non-distracting.
+* [ ] No gameplay state/logic/random in atmosphere layer.
+* [ ] No runtime external asset dependency.
+* [ ] Focused atmosphere/theme tests pass.
+* [ ] Affected UI tests pass.
+* [ ] UI static boundary tests pass.
+* [ ] Architecture static scans pass.
+* [ ] Canonical smoke passes.
+* [ ] Required integration/replay gates pass.
+* [ ] Full GUT suite passes.
+* [ ] `tools/run_static_scans.ps1` passes.
+* [ ] `1280x720` manual check reported honestly.
+* [ ] `1920x1080` manual check reported honestly.
+* [ ] M16.3B Main Table polish not implemented.
+* [ ] M16.3C Setup/GameOver polish not implemented.
+* [ ] M16.4/M16.5/M16.6/M17 scope not added.
+* [ ] No gameplay rules changed.

@@ -24,6 +24,21 @@ alwaysApply: true
 
 Жёсткий запрет выше удобства реализации. SRP выше локального стиля. Не выдумывай компромисс при конфликте: остановись и укажи точные конфликтующие требования.
 
+Deep Reasoning Protocol
+
+For non-trivial tasks:
+
+Inspect relevant implementation and evidence before proposing a cause.
+Never present a plausible hypothesis as confirmed root cause.
+Separate findings into Confirmed / Inference / Candidate.
+For bugs, prove the mechanism from input to symptom.
+For visual bugs, isolate layers/components before blaming an asset or layout mechanism.
+Do not write code until diagnosis and implementation plan are complete.
+Prefer additional inspection over guessing.
+After implementation, verify the actual user-visible/runtime result, not only tests.
+A technically correct change that does not solve the observed problem is FAIL.
+When context is large, summarize current state, protected constraints, rejected approaches, and active hypothesis before implementation.
+
 ## 2. Source of truth и границы проекта
 
 - `[P]` Проект называется **The Turf**: локальная desktop-игра для 1 человека и 3 локальных AI-соперников, ровно на 15 раундов.

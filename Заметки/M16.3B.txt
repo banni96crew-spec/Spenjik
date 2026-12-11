@@ -1,0 +1,619 @@
+Используй sequential thinking
+# ПРОМТ-ЗАДАЧА — M16.3B Main Table Atmosphere
+
+## Роль
+
+Ты senior Godot 4.6.2 UI artist-engineer, tabletop composition specialist, Theme/Control designer и coding-agent.
+
+Твоя задача — реализовать **M16.3B — Main Table Atmosphere**: превратить основной `GameScreen` в цельную физическую криминальную tabletop-композицию поверх уже существующих M16.1 layout, M16.2 Card Visual System и M16.3A Foundation.
+
+Используй переданный отдельно **ПРОМТ-КОНТЕКСТ M16.3** как пассивный контекст проекта.
+
+**Не пиши код, сначала составь план выполнения задачи и дождись моего ОК**
+
+До подтверждения пользователя не изменяй файлы.
+
+---
+
+## Цель задачи
+
+Довести основной игровой экран до цельной tabletop atmosphere hierarchy:
+
+* table surface должен ощущаться как единое игровое пространство;
+* AI и Human zones должны читаться как позиции вокруг стола;
+* CenterTable должен быть визуальным gameplay focus;
+* PhaseHeader должен быть интегрирован в tabletop composition;
+* SideInfoColumn должен читаться как case file / ledger / criminal paperwork;
+* gameplay panels должны принадлежать одному material language;
+* визуальная hierarchy должна разделять primary, secondary и tertiary surfaces;
+* layout M16.1 должен сохраниться;
+* CardView M16.2 должен сохраниться;
+* Foundation M16.3A должен переиспользоваться, а не дублироваться локальными стилями.
+
+---
+
+## Baseline policy
+
+**Не проводи повторный глубокий readiness-аудит M0–M16.2.**
+
+Не повторяй также полный аудит M16.3A.
+
+До плана:
+
+1. Зафиксируй current HEAD/worktree.
+2. Подтверди наличие M16.3A Foundation artifacts на current HEAD.
+3. Запусти только targeted baseline:
+
+   * atmosphere/theme focused tests;
+   * GameScreen layout tests;
+   * GameScreen vertical budget tests;
+   * relevant PlayerBoard topology/scroll tests;
+   * CardView fixed-size/readability tests;
+   * UI static boundaries.
+4. Не перечитывай всю историю milestones.
+5. Не запускай глубокий audit gameplay modules.
+6. Не расследуй unrelated green subsystem code.
+
+Full suite выполняется после реализации как gate.
+
+Если M16.3A отсутствует или сломан, не создавать локальный workaround в `GameScreen`: указать owning subtask и остановить зависимую часть.
+
+---
+
+## Primary production scope
+
+Основной owner surface:
+
+* `res://scenes/ui/screens/GameScreen.tscn`
+* `res://scenes/ui/screens/GameScreen.gd`
+
+Зависимые visual surfaces, которые можно менять только при доказанной необходимости Main Table composition:
+
+* `res://scenes/ui/panels/PlayerBoard.tscn`
+* `res://scenes/ui/panels/MarketPanel.tscn`
+* `res://scenes/ui/panels/ActionPanel.tscn`
+* `res://scenes/ui/panels/StreetDealPanel.tscn`
+* `res://scenes/ui/panels/ContractPanel.tscn`
+* `res://scenes/ui/panels/ContactPanel.tscn`
+* `res://scenes/ui/panels/GameLogPanel.tscn`
+* `res://scenes/ui/widgets/DisabledReasonLabel.tscn`
+* `res://scenes/ui/widgets/NalVpDisplay.tscn`
+* `res://scenes/ui/widgets/DefenseBadges.tscn`
+
+Shared Foundation files можно корректировать только если Main Table выявил доказанный foundation gap:
+
+* `res://themes/main_theme.tres`
+* M16.3A atmosphere helpers/resources.
+
+Не дублировать существующую Theme локальными per-scene StyleBox overrides без причины.
+
+---
+
+## Explicitly outside M16.3B scope
+
+Не делать:
+
+* redesign `SetupScreen`;
+* redesign `GameOverScreen`;
+* изменение глобальной visual direction, уже утверждённой в M16.3A;
+* CardView redesign;
+* изменение card text/data flow;
+* PlayerBoard topology changes;
+* scrolling behavior changes без нового подтверждённого regression;
+* изменение viewport layout architecture;
+* новые gameplay icons со значением;
+* animation;
+* audio;
+* tutorial/onboarding;
+* UX clarity pass;
+* gameplay changes.
+
+Если visual problem требует layout rework M16.1, не маскировать его atmosphere-стилями.
+
+---
+
+## Required pre-implementation audit
+
+До кода:
+
+1. Получи фактический runtime visual baseline `GameScreen`.
+2. Проверь оба viewport:
+
+   * `1280x720`;
+   * `1920x1080`.
+3. Зафиксируй screenshots или иной честный render evidence.
+4. Проанализируй по цепочке:
+
+```text
+Visual symptom
+→ Immediate mechanism
+→ Root cause
+→ Owner file
+→ Minimal atmosphere fix
+→ Regression protection
+→ Manual verification
+```
+
+5. Проаудируй зоны:
+
+   * PhaseHeader;
+   * LeftOpponentZone;
+   * TopOpponentZone;
+   * RightOpponentZone;
+   * HumanZone;
+   * CenterTable;
+   * CentralPhaseArea;
+   * SideInfoColumn;
+   * ContractPanel;
+   * ContactPanel;
+   * GameLogPanel.
+
+6. Для каждой зоны определить:
+
+   * current visual role;
+   * current material;
+   * hierarchy level;
+   * confirmed default/debug-like symptom;
+   * proposed style mechanism;
+   * whether Foundation already solves it;
+   * test impact;
+   * layout risk.
+
+7. Построй Main Table audit matrix:
+
+| Zone | Visual role | Current symptom | Mechanism | Proposed atmosphere change | Layout risk | Test | Manual check |
+| ---- | ----------- | --------------- | --------- | -------------------------- | ----------- | ---- | ------------ |
+
+Не предлагай изменение просто потому, что файл входит в список.
+
+---
+
+## Main Table hierarchy requirements
+
+Должна существовать явная hierarchy.
+
+### Level 1 — Table surface
+
+Общее физическое пространство.
+
+Требования:
+
+* не выглядит как pure black void;
+* не конкурирует с картами;
+* объединяет AI/Human/Center zones;
+* сохраняет контраст.
+
+### Level 2 — Player positions
+
+AI/Human zones должны ощущаться как места участников за столом.
+
+Требования:
+
+* принадлежать общему visual language;
+* не выглядеть как одинаковые debug boxes;
+* сохранять читаемость player chrome;
+* не ломать scrolling;
+* не менять fixed card footprints;
+* не менять orientation topology.
+
+### Level 3 — Active center
+
+`CenterTable` и текущая phase content area должны быть главным gameplay focus.
+
+Требования:
+
+* active phase panel визуально приоритетнее background surfaces;
+* кнопки достижимы;
+* panel смена фаз не ломается;
+* Market/Action/StreetDeal сохраняют behavior;
+* atmosphere не создаёт overflow.
+
+### Level 4 — Header
+
+`PhaseHeader` должен быть частью tabletop UI, а не generic app header.
+
+Сохранить:
+
+* round readability;
+* phase readability;
+* active player/status readability;
+* ErrorLabel readability;
+* Case File toggle reachability.
+
+Не менять header semantics или lifecycle.
+
+### Level 5 — Side case file
+
+`SideInfoColumn` должен восприниматься как:
+
+* case file;
+* ledger;
+* mafia paperwork;
+* corrupted administrative record.
+
+Не превращать его в:
+
+* SaaS sidebar;
+* police evidence board;
+* glowing HUD.
+
+Сохранить Contract/Contact/GameLog functionality.
+
+---
+
+## Panel material language
+
+Определи ограниченный набор visual roles.
+
+Например, если evidence поддерживает:
+
+* table zone;
+* participant zone;
+* active gameplay surface;
+* paper/ledger surface;
+* danger/error state.
+
+Не создавай отдельный уникальный style для каждого panel без необходимости.
+
+Предпочитай:
+
+* Theme variations;
+* shared resources;
+* existing Foundation tokens;
+* minimal scene-local configuration.
+
+Избегай:
+
+* десятков почти одинаковых StyleBox definitions;
+* хаотичных inline colors;
+* hardcoded duplicate values;
+* глобального изменения layout margins только ради visual style.
+
+---
+
+## Layout protection
+
+Atmosphere change не должна нарушать существующую geometry.
+
+Обязательно учитывать:
+
+* viewport;
+* outer margins;
+* Theme StyleBox content margins;
+* separations;
+* `custom_minimum_size`;
+* combined minimum;
+* scrollbar budget;
+* card footprint after rotation;
+* active phase panel.
+
+Для любого изменённого content margin или border width:
+
+1. определить affected container;
+2. проверить combined minimum;
+3. проверить `1280x720`;
+4. проверить `1920x1080`;
+5. проверить active phase panels;
+6. проверить side scroll cross-axis;
+7. проверить top horizontal scroll.
+
+Нельзя принимать зелёный layout test как доказательство отсутствия видимого clipping, если screenshot показывает defect.
+
+---
+
+## PlayerBoard protection
+
+Не менять без нового доказанного defect:
+
+* topology;
+* orientation logic;
+* scroll axis;
+* CardOrientationWrapper;
+* PlayerBoardCardStrip;
+* fixed card footprints;
+* render lifecycle.
+
+Обязательные regression areas после любых visual changes вокруг PlayerBoard:
+
+* normal;
+* side_left;
+* side_right;
+* compact;
+* full presentation;
+* side vertical scrolling;
+* top horizontal scrolling.
+
+Если production logic этих систем не менялся, не переписывать их tests — только запускать affected suite.
+
+---
+
+## CardView protection
+
+M16.3B не владеет CardView visual composition.
+
+Не менять:
+
+* CardView data flow;
+* card IDs;
+* effect text;
+* title semantics;
+* prices;
+* fixed footprints;
+* card type mapping;
+* illustration mapping.
+
+Допускается только проверить, что новые surrounding surfaces:
+
+* не уменьшают readability;
+* не clipping cards;
+* не скрывают art/text;
+* не ломают scroll reachability.
+
+---
+
+## Tests
+
+Добавь или обнови focused atmosphere coverage только там, где оно защищает реальный Main Table mechanism.
+
+Возможный файл:
+
+* `res://tests/unit/test_ui_atmosphere.gd`
+
+или отдельный focused файл только при необходимости:
+
+* `res://tests/unit/test_game_screen_atmosphere.gd`
+
+Проверить семантически:
+
+* GameScreen instantiates;
+* Table surface существует/применяется;
+* expected visual role hierarchy подключена;
+* SideInfoColumn использует expected paper/ledger style mechanism;
+* active center использует expected primary surface mechanism;
+* PhaseHeader сохраняется и видим;
+* core phase controls достижимы;
+* no required zone removed;
+* theme participation работает;
+* atmosphere helpers presentation-only.
+
+Не писать brittle tests на точное дерево цвета каждого пикселя.
+
+Не тестировать subjective beauty через exact arbitrary RGB assertions.
+
+---
+
+## Required affected suites
+
+После implementation запустить:
+
+* focused GameScreen atmosphere tests;
+* `test_ui_layout.gd`;
+* `test_game_screen_header_layout.gd`;
+* `test_game_screen_vertical_budget.gd`;
+* relevant GameScreen layout measure tests;
+* PlayerBoard topology tests;
+* PlayerBoard side vertical scroll tests;
+* PlayerBoard top horizontal scroll tests;
+* CardView readability/fixed-size tests;
+* affected MarketPanel layout tests;
+* UI static boundaries;
+* architecture static scans.
+
+Далее owner gates:
+
+* canonical smoke;
+* integration;
+* replay;
+* full GUT suite;
+* static scans.
+
+---
+
+## Defect fix policy
+
+В этом cycle можно исправлять только:
+
+* Main Table atmosphere defect;
+* unreadability, вызванную M16.3A/M16.3B styling;
+* scene parse/runtime error;
+* layout regression, непосредственно вызванный atmosphere change;
+* static boundary gap;
+* test-confirmed visual integration regression.
+
+Для каждого дополнительного fix:
+
+1. evidence;
+2. mechanism;
+3. consequence;
+4. owner;
+5. minimal correction;
+6. regression test;
+7. manual verification.
+
+Не исправлять unrelated gameplay/UI milestones.
+
+---
+
+## Architecture boundaries
+
+M16.3B не должна:
+
+* читать `GameStateManager.state`;
+* мутировать gameplay state;
+* вызывать owner logic из atmosphere helpers;
+* consume random;
+* менять phase orchestration;
+* менять public facade contracts;
+* менять replay semantics;
+* добавлять persistence;
+* добавлять gameplay-driven lighting.
+
+Каждый `.gd` файл строго меньше 250 строк.
+
+---
+
+## Static forbidden patterns
+
+В atmosphere/helper files не допускаются:
+
+* `GameStateManager.state`;
+* `MarketLogic`;
+* `PriceLogic`;
+* `PurchaseValidator`;
+* `PurchaseResolver`;
+* `CombatEngine`;
+* `ContractLogic`;
+* `StreetDealLogic`;
+* `ContactLogic`;
+* `AIBotController`;
+* `SeededRandom`;
+* `SeededPicker`;
+* `randf(`;
+* `randi(`;
+* `randomize(`;
+* `RandomNumberGenerator`;
+* `C:\Users\`;
+* runtime `CARD_STYLE_REFERENCE`;
+* direct gameplay mutation patterns.
+
+Существующие gameplay-facing panel scripts не переписывать ради атмосферы.
+
+---
+
+## Порядок работы
+
+1. Изучи отдельный ПРОМТ-КОНТЕКСТ и M16.3 owner PRD.
+2. Зафиксируй HEAD/worktree.
+3. Проверь наличие M16.3A Foundation.
+4. Выполни targeted baseline без глубокого readiness-аудита старых milestones.
+5. Сними visual baseline GameScreen на двух viewport.
+6. Построй zone-by-zone audit matrix.
+7. Предложи Main Table visual hierarchy.
+8. Предложи exact file-level plan.
+9. Дождись моего ОК.
+10. После ОК добавь focused regression tests для подтверждённых mechanisms.
+11. Реализуй GameScreen atmosphere hierarchy.
+12. Обнови dependent panels только если audit matrix доказал необходимость.
+13. Запусти targeted atmosphere/layout suites.
+14. Исправь только regressions, вызванные этим cycle.
+15. Запусти canonical smoke.
+16. Запусти integration/replay gates.
+17. Запусти full GUT suite.
+18. Запусти static scans.
+19. Выполни manual checks на двух viewport.
+20. Выдай evidence-based gate report.
+
+---
+
+## Manual visual matrix
+
+Обязательно проверить:
+
+### `1280x720`
+
+* Income phase;
+* Market phase;
+* Action phase;
+* Street Deal phase;
+* Case File visible state;
+* side AI cards/scroll;
+* top AI cards/scroll;
+* Human zone;
+* PhaseHeader;
+* Error/disabled text where воспроизводимо.
+
+### `1920x1080`
+
+Тот же набор ключевых states.
+
+Для каждого viewport проверить:
+
+* hierarchy;
+* readability;
+* no clipping;
+* no overflow;
+* no unreachable controls;
+* no hidden first/last scroll items;
+* side info readability;
+* active phase focus;
+* visual unity;
+* absence of default Godot look.
+
+Report:
+
+* `PASS`;
+* `FAIL`;
+* `SKIPPED` с причиной.
+
+---
+
+## Формат первого ответа
+
+До ОК ответ должен содержать:
+
+1. current HEAD/worktree;
+2. targeted baseline evidence;
+3. M16.3A Foundation status;
+4. visual baseline evidence;
+5. Main Table audit matrix;
+6. proposed hierarchy;
+7. exact files to change;
+8. per-file responsibility;
+9. test plan;
+10. manual verification matrix;
+11. risks;
+12. blockers/OQ;
+13. scope confirmation.
+
+Не пиши код.
+
+---
+
+## Формат implementation report
+
+После ОК:
+
+1. Summary.
+2. Changed files с полными `res://...` путями.
+3. Responsibility каждого файла.
+4. Final Main Table hierarchy.
+5. Regression coverage.
+6. Реально выполненные commands/tests/scans.
+7. Viewport/state evidence.
+8. Known limitations.
+9. Gate checklist.
+
+---
+
+## M16.3B Gate Checklist
+
+* [ ] Current HEAD/worktree checked.
+* [ ] No repeated deep M0–M16.2 readiness audit performed.
+* [ ] M16.3A Foundation confirmed.
+* [ ] GameScreen visual baseline captured.
+* [ ] Main Table audit matrix prepared.
+* [ ] Table surface reads as one physical play space.
+* [ ] AI/Human zones belong to one visual system.
+* [ ] CenterTable is clear gameplay focus.
+* [ ] PhaseHeader integrated without semantic/layout changes.
+* [ ] SideInfoColumn reads as case file/ledger.
+* [ ] Gameplay panels share controlled material language.
+* [ ] M16.1 layout architecture preserved.
+* [ ] PlayerBoard topology preserved.
+* [ ] Scroll axes and reachability preserved.
+* [ ] CardView M16.2 composition/data flow preserved.
+* [ ] No gameplay logic added.
+* [ ] Focused atmosphere tests pass.
+* [ ] GameScreen layout/header/vertical-budget tests pass.
+* [ ] PlayerBoard topology/scroll tests pass.
+* [ ] CardView readability/fixed-size tests pass.
+* [ ] UI static boundary tests pass.
+* [ ] Architecture static scans pass.
+* [ ] Canonical smoke passes.
+* [ ] Integration/replay gates pass.
+* [ ] Full GUT suite passes.
+* [ ] Static scans pass.
+* [ ] `1280x720` Main Table matrix reported honestly.
+* [ ] `1920x1080` Main Table matrix reported honestly.
+* [ ] SetupScreen/GameOverScreen redesign not added.
+* [ ] M16.4/M16.5/M16.6/M17 scope not added.

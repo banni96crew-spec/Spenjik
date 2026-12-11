@@ -1,0 +1,123 @@
+Godot Engine v4.6.2.stable.official.71f334935 - https://godotengine.org
+TextServer: Added interface "Dummy"
+TextServer: Added interface "ICU / HarfBuzz / Graphite (Built-in)"
+Unrecognized output string "misc2" in mapping:
+030000008a2e0000dd10000000000000,Hand Held Legend GC Ultimate,a:b0,b:b2,back:b17,dpdown:b5,dpleft:b6,dpright:b7,dpup:b4,guide:b18,leftshoulder:b10,leftstick:b8,lefttrigger:a3,leftx:a0,lefty:a1,misc1:b19,misc2:b24,paddle1:b13,paddle2:b12,rightshoulder:b11,rightstick:b9,righttrigger:a4,rightx:a2,righty:a5,start:b16,x:b1,y:b3,platform:Windows,
+Unrecognized output string "misc2" in mapping:
+030000000d0f00000202000000000000,Horipad O Nintendo Switch 2 Controller,a:b1,b:b0,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b12,leftshoulder:b4,leftstick:b10,lefttrigger:b6,leftx:a0,lefty:a1,misc1:b13,misc2:b14,rightshoulder:b5,rightstick:b11,righttrigger:b7,rightx:a2,righty:a3,start:b9,x:b3,y:b2,platform:Windows,
+Unrecognized output string "misc2" in mapping:
+030000000d0f00009601000000000000,Horipad Steam,a:b0,b:b1,back:b10,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b12,leftshoulder:b6,leftstick:b13,lefttrigger:b8,leftx:a0,lefty:a1,misc2:b2,paddle1:b5,paddle2:b15,paddle3:b18,paddle4:b19,rightshoulder:b7,rightstick:b14,righttrigger:b9,rightx:a3,righty:a4,start:b11,x:b3,y:b4,platform:Windows,
+Unrecognized output string "misc2" in mapping:
+030000007e0500006920000000000000,Nintendo Switch 2 Pro Controller,a:b0,b:b1,back:b14,dpdown:b8,dpleft:b10,dpright:b9,dpup:b11,guide:b16,leftshoulder:b12,leftstick:b15,lefttrigger:b13,leftx:a0,lefty:a1~,misc1:b17,misc2:b20,paddle1:b18,paddle2:b19,rightshoulder:b4,rightstick:b7,righttrigger:b5,rightx:a2,righty:a3~,start:b6,x:b2,y:b3,platform:Windows,
+Using "default" pen tablet driver...
+
+TextServer: Primary interface set to: "ICU / HarfBuzz / Graphite (Built-in)".
+CORE API HASH: 4039755037
+EDITOR API HASH: 223528947
+SceneTreeFTI: traversal method DEFAULT
+Loading resource: res://autoload/GameStateManager.gd
+Loading resource: res://data/resources/cards/informant.tres
+Loading resource: res://data/resources/cards/laundry.tres
+Loading resource: res://data/resources/cards/accountant.tres
+Loading resource: res://data/resources/cards/brothel.tres
+Loading resource: res://data/resources/cards/stash.tres
+Loading resource: res://data/resources/cards/workshop.tres
+Loading resource: res://data/resources/cards/district_control.tres
+Loading resource: res://data/resources/cards/cops.tres
+Loading resource: res://data/resources/cards/cartel.tres
+Loading resource: res://data/resources/cards/judge.tres
+Loading resource: res://data/resources/cards/thug.tres
+Loading resource: res://data/resources/cards/bruiser.tres
+Loading resource: res://data/resources/cards/cleaner.tres
+Loading resource: res://data/resources/cards/insider.tres
+Loading resource: res://data/resources/cards/saboteur.tres
+Loading resource: res://data/resources/cards/federal_raid.tres
+Loading resource: res://data/resources/contracts/silent_expansion.tres
+Loading resource: res://data/resources/contracts/bloody_turf_war.tres
+Loading resource: res://data/resources/contracts/gray_capital.tres
+Loading resource: res://data/resources/contracts/iron_roof.tres
+Loading resource: res://data/resources/contracts/district_under_control.tres
+Loading resource: res://data/resources/contracts/proxy_war.tres
+Loading resource: res://data/resources/contracts/big_cashbox.tres
+Loading resource: res://data/resources/contacts/black_cash.tres
+Loading resource: res://data/resources/contacts/corrupt_clerk.tres
+Loading resource: res://data/resources/contacts/street_medic.tres
+Loading resource: res://data/resources/roles/merchant.tres
+Loading resource: res://data/resources/roles/enforcer.tres
+Loading resource: res://data/resources/roles/gray_cardinal.tres
+Loading resource: res://data/resources/roles/district_boss.tres
+Loading resource: res://data/resources/turf_levels/turf_level_0.tres
+Loading resource: res://data/resources/turf_levels/TurfLevelDefinition.gd
+Loading resource: res://data/resources/turf_levels/turf_level_1.tres
+Loading resource: res://data/resources/turf_levels/turf_level_2.tres
+Loading resource: res://data/resources/turf_levels/turf_level_3.tres
+Loading resource: res://data/resources/turf_levels/turf_level_4.tres
+Loading resource: res://data/resources/turf_levels/turf_level_5.tres
+Loading resource: res://data/resources/turf_levels/turf_level_6.tres
+Loading resource: res://data/resources/turf_levels/turf_level_7.tres
+Loading resource: res://data/resources/turf_levels/turf_level_8.tres
+Loading resource: res://data/resources/turf_levels/turf_level_9.tres
+Loading resource: res://data/resources/turf_levels/turf_level_10.tres
+Loading resource: res://data/resources/street_deals/loan_shark.tres
+Loading resource: res://data/resources/street_deals/dirty_tip.tres
+Loading resource: res://data/resources/street_deals/cheap_protection.tres
+Loading resource: res://data/resources/street_deals/black_market_cache.tres
+Loading resource: res://data/resources/street_deals/inside_contact.tres
+Loading resource: res://data/resources/street_deals/risky_contract.tres
+Loading resource: res://data/resources/ai_profiles/builder.tres
+Loading resource: res://data/resources/ai_profiles/racketeer.tres
+Loading resource: res://data/resources/ai_profiles/merchant_ai.tres
+Loading resource: res://data/resources/ai_profiles/paranoid.tres
+Loading resource: res://data/resources/ai_profiles/schemer.tres
+Loading resource: res://data/resources/ai_profiles/avenger.tres
+Loaded system CA certificates
+Loading resource: res://scenes/main/Main.tscn
+Loading resource: res://scenes/main/Main.gd
+Loading resource: res://scenes/game/GameRoot.tscn
+Loading resource: res://scenes/game/GameRoot.gd
+Loading resource: res://scenes/ui/widgets/CardView.tscn
+Loading resource: res://scenes/ui/widgets/CardView.gd
+Loading resource: res://scenes/ui/screens/SetupScreen.tscn
+Loading resource: res://scenes/ui/widgets/DisabledReasonLabel.tscn
+Loading resource: res://scenes/ui/screens/GameScreen.tscn
+Loading resource: res://scenes/ui/panels/PlayerBoard.tscn
+Loading resource: res://scenes/ui/widgets/NalVpDisplay.tscn
+Loading resource: res://scenes/ui/panels/MarketPanel.tscn
+Loading resource: res://themes/surfaces/style_ledger_sheet_soft.tres
+Loading resource: res://assets/ui/surfaces/surface_ledger_sheet.png
+Loading resource: res://.godot/imported/surface_ledger_sheet.png-2d7d5c98d6d339715a1abe0c0848f65c.ctex
+Loading resource: res://scenes/ui/panels/ActionPanel.tscn
+Loading resource: res://scenes/ui/panels/StreetDealPanel.tscn
+Loading resource: res://scenes/ui/panels/ContractPanel.tscn
+Loading resource: res://scenes/ui/panels/ContactPanel.tscn
+Loading resource: res://scenes/ui/panels/GameLogPanel.tscn
+Loading resource: res://scenes/ui/widgets/TabletopBackground.tscn
+Loading resource: res://assets/ui/tabletop/table_wood_border.png
+Loading resource: res://.godot/imported/table_wood_border.png-8b82f4a1a2c7fb73627954c70ffa96b2.ctex
+Loading resource: res://assets/ui/tabletop/table_felt_green_worn.png
+Loading resource: res://.godot/imported/table_felt_green_worn.png-dd78ff0b86ab97e8b5cbbdc35a0116bf.ctex
+Loading resource: res://assets/ui/tabletop/table_wear_scratches.png
+Loading resource: res://.godot/imported/table_wear_scratches.png-c83153d0cde58f8f88a73363261ab0b4.ctex
+Loading resource: res://assets/ui/tabletop/table_vignette.png
+Loading resource: res://.godot/imported/table_vignette.png-2c705982cde38c984a8d41b23cf3f55b.ctex
+Loading resource: res://assets/ui/tabletop/prop_cigarettes.png
+Loading resource: res://.godot/imported/prop_cigarettes.png-36644ffab7193b03a6d02c00af2b9e58.ctex
+Loading resource: res://assets/ui/tabletop/prop_ashtray.png
+Loading resource: res://.godot/imported/prop_ashtray.png-3db47be19d0cdb5232904ecb2d8c4085.ctex
+Loading resource: res://assets/ui/tabletop/prop_money_stack.png
+Loading resource: res://.godot/imported/prop_money_stack.png-55b1a918c566ab1d4269ba11f06cc440.ctex
+Loading resource: res://assets/ui/tabletop/prop_receipt.png
+Loading resource: res://.godot/imported/prop_receipt.png-d7d9525989a5a4666aab032f92944f87.ctex
+Loading resource: res://themes/surfaces/style_zone_felt_hint.tres
+Loading resource: res://themes/surfaces/style_recess_well.tres
+Loading resource: res://assets/ui/surfaces/surface_recess_well.png
+Loading resource: res://.godot/imported/surface_recess_well.png-07bbbd01386c73181933650c988ce973.ctex
+Loading resource: res://themes/surfaces/style_dossier_folder.tres
+Loading resource: res://assets/ui/surfaces/surface_folder_dossier.png
+Loading resource: res://.godot/imported/surface_folder_dossier.png-350f378b912eb0047a525ca4d9c73e26.ctex
+Loading resource: res://themes/surfaces/style_header_strip.tres
+Loading resource: res://scenes/ui/screens/GameOverScreen.tscn
+Loading resource: res://themes/main_theme.tres
+XR: Clearing primary interface
+XR: Removed interface "Native mobile"
+XR: Removed interface "OpenXR"

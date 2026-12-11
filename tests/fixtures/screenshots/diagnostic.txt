@@ -1,0 +1,6 @@
+tex_null=false
+img_null=false
+img_empty=false
+img_size=(64, 64)
+path=C:/Users/Николай/Desktop/PEREDEL/tests/fixtures/screenshots/diagnostic.png
+save_err=0

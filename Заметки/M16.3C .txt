@@ -1,0 +1,610 @@
+Используй sequential thinking
+# ПРОМТ-ЗАДАЧА — M16.3C Peripheral Screens & Final Polish
+
+## Роль
+
+Ты senior Godot 4.6.2 UI artist-engineer, final visual consistency auditor, Theme/Control designer и coding-agent.
+
+Твоя задача — реализовать **M16.3C — Peripheral Screens & Final Polish**: довести `SetupScreen`, `GameOverScreen` и оставшиеся подтверждённые atmosphere inconsistencies до общего M16.3 visual language, после чего закрыть milestone полными regression и manual gates.
+
+Используй переданный отдельно **ПРОМТ-КОНТЕКСТ M16.3** как пассивный контекст проекта.
+
+**Не пиши код, сначала составь план выполнения задачи и дождись моего ОК**
+
+До подтверждения пользователя не изменяй файлы.
+
+---
+
+## Цель задачи
+
+Завершить M16.3 после Foundation и Main Table passes:
+
+* сделать SetupScreen частью того же criminal tabletop world;
+* сделать GameOverScreen финалом той же игровой сессии;
+* устранить оставшиеся доказанные visual inconsistencies;
+* проверить consistency disabled/error/hover states;
+* проверить readability;
+* выполнить финальные milestone-wide regression gates;
+* выполнить manual render matrix;
+* закрыть M16.3 без захвата M16.4/M16.5/M16.6/M17 scope.
+
+Это **не новый redesign всего UI**.
+
+Это controlled finalization pass.
+
+---
+
+## Baseline policy
+
+**Не проводи повторный глубокий readiness-аудит M0–M16.2.**
+
+Не повторяй полный audit M16.3A и M16.3B.
+
+До плана:
+
+1. Зафиксируй current HEAD/worktree.
+2. Подтверди существование M16.3A Foundation artifacts.
+3. Подтверди существование M16.3B Main Table implementation.
+4. Запусти только targeted baseline:
+
+   * atmosphere tests;
+   * UI screen tests;
+   * SetupScreen-related tests;
+   * GameOverScreen-related tests;
+   * UI static boundaries.
+5. Получи current screenshots/render evidence:
+
+   * SetupScreen;
+   * GameScreen;
+   * GameOverScreen.
+6. Не переаудируй gameplay modules.
+7. Не перечитывай полный milestone history без новой причинной связи.
+8. Full suite запускается в конце как milestone closure gate.
+
+Если A/B foundation отсутствует, не компенсировать это локальными хаками.
+
+---
+
+## Primary production scope
+
+### Setup
+
+* `res://scenes/ui/screens/SetupScreen.tscn`
+* `res://scenes/ui/screens/SetupScreen.gd`
+
+### Game Over
+
+* `res://scenes/ui/screens/GameOverScreen.tscn`
+* `res://scenes/ui/screens/GameOverScreen.gd`
+
+### Shared visual consistency, только evidence-driven
+
+При доказанной необходимости допускаются точечные изменения:
+
+* `res://themes/main_theme.tres`;
+* M16.3A atmosphere resources/helpers;
+* `res://scenes/ui/widgets/DisabledReasonLabel.tscn`;
+* `res://scenes/ui/widgets/NalVpDisplay.tscn`;
+* `res://scenes/ui/widgets/DefenseBadges.tscn`;
+* отдельные panel scenes, только если final audit подтверждает явный atmosphere inconsistency.
+
+`GameScreen` после M16.3B не менять без воспроизводимого regression или явного visual inconsistency.
+
+---
+
+## Explicitly outside M16.3C scope
+
+Не делать:
+
+* новый GameScreen redesign;
+* новый layout architecture;
+* CardView redesign;
+* PlayerBoard topology changes;
+* gameplay changes;
+* setup flow changes;
+* contract generation changes;
+* winner calculation changes;
+* score calculation changes;
+* new menu flow;
+* animation pass;
+* audio/tactility;
+* onboarding/tutorial;
+* UX clarity feature work;
+* save/load;
+* campaign/profile;
+* M17 hardening.
+
+---
+
+## Required pre-implementation audit
+
+До кода:
+
+### 1. SetupScreen audit
+
+Проверить:
+
+* root surface;
+* visual relation to tabletop world;
+* title/subtitle hierarchy;
+* Seed field;
+* Turf selection;
+* Role selection;
+* contract offer flow;
+* disabled reason;
+* Start button state;
+* spacing;
+* readability;
+* default form-like appearance.
+
+Построить matrix:
+
+| Element | Visual symptom | Mechanism | Proposed atmosphere change | Flow risk | Test | Manual check |
+| ------- | -------------- | --------- | -------------------------- | --------- | ---- | ------------ |
+
+Setup atmosphere может использовать направления:
+
+* case file entry;
+* underground table invitation;
+* dirty dossier;
+* ledger-like selection surface.
+
+Но не менять interaction order и data flow.
+
+### 2. GameOverScreen audit
+
+Проверить:
+
+* root surface;
+* relation to same table/session;
+* winner hierarchy;
+* scores readability;
+* summary readability;
+* action buttons;
+* visual finality;
+* default centered-form appearance.
+
+Построить matrix:
+
+| Element | Visual symptom | Mechanism | Proposed atmosphere change | Semantic risk | Test | Manual check |
+| ------- | -------------- | --------- | -------------------------- | ------------- | ---- | ------------ |
+
+Допустимые направления:
+
+* final ledger;
+* closed case file;
+* result paper;
+* restrained winner stamp/mark implemented statically.
+
+Не добавлять animation и не recompute winner.
+
+### 3. Consistency sweep
+
+Провести ограниченный sweep только по visual mechanisms:
+
+* disabled state consistency;
+* error/warning readability;
+* hover/pressed consistency;
+* muted secondary text;
+* panel material consistency;
+* background continuity;
+* scrollbar visibility;
+* focus readability if relevant.
+
+Не превращать consistency sweep в новый полный audit проекта.
+
+---
+
+## SetupScreen requirements
+
+Setup должен ощущаться как вход в криминальную tabletop session, а не как generic settings form.
+
+Сохранить существующие semantics:
+
+* seed entry;
+* turf selection;
+* role selection;
+* contract offer generation;
+* contract selection;
+* disabled reason;
+* start match.
+
+Разрешено:
+
+* atmosphere surface;
+* paper/dossier grouping;
+* hierarchy of sections;
+* restrained visual separators;
+* theme variations;
+* static labels/stamps без новой gameplay semantics.
+
+Не разрешено:
+
+* менять порядок gameplay commands;
+* автоматически выбирать role/contract;
+* менять validation;
+* вычислять offers;
+* добавлять tutorial state;
+* добавлять persistence seed history.
+
+---
+
+## GameOverScreen requirements
+
+GameOver должен ощущаться как завершение той же tabletop session.
+
+Сохранить:
+
+* winner data source;
+* score data source;
+* summary data;
+* New Game action;
+* Main Menu action.
+
+Разрешено:
+
+* final ledger/paper surface;
+* static result hierarchy;
+* restrained winner emphasis;
+* consistent table background;
+* theme variations.
+
+Не разрешено:
+
+* recompute winner;
+* recompute score;
+* менять result fields;
+* добавлять celebration animation;
+* добавлять audio;
+* добавлять metagame progression.
+
+---
+
+## Final consistency policy
+
+Изменять shared Theme или widget только если выполнены все условия:
+
+1. visual inconsistency реально воспроизводится;
+2. причина находится в shared mechanism;
+3. локальный fix создал бы duplication;
+4. shared fix не ломает A/B hierarchy;
+5. есть regression protection;
+6. manual check подтверждает улучшение.
+
+Не менять Theme «ещё немного», если нет evidence.
+
+---
+
+## Layout protection
+
+Любые atmosphere changes должны учитывать:
+
+* content margins;
+* combined minimum;
+* VBox/HBox separation;
+* Button minimum heights;
+* LineEdit height;
+* OptionButton height;
+* long labels;
+* translated or dynamic runtime text, если используется;
+* `1280x720`;
+* `1920x1080`.
+
+SetupScreen и GameOverScreen должны оставаться полностью достижимыми без скрытых controls.
+
+Если добавляется decorative layer:
+
+* mouse_filter не должен блокировать input;
+* z-order должен быть безопасным;
+* anchors должны покрывать viewport;
+* decoration не должна менять gameplay lifecycle.
+
+---
+
+## Tests
+
+Добавь/обнови focused tests только для новых mechanisms.
+
+Предпочитай:
+
+* существующий `test_ui_atmosphere.gd`;
+* существующие `test_ui_screens.gd`;
+* отдельный новый test file только при реальной необходимости.
+
+Проверить:
+
+### Setup
+
+* scene instantiates;
+* required controls существуют;
+* flow controls не удалены;
+* disabled state сохраняется;
+* atmosphere surface/theme participation exists;
+* decorative layers не блокируют input;
+* root fits supported viewports structurally.
+
+### Game Over
+
+* scene instantiates;
+* WinnerLabel существует;
+* ScoresLabel существует;
+* SummaryLabel существует;
+* NewGameButton существует;
+* MainMenuButton существует;
+* atmosphere/theme mechanism подключён;
+* decoration не меняет semantics.
+
+### Consistency
+
+* required theme states доступны;
+* error style readable structurally;
+* disabled style distinct structurally;
+* no external runtime asset paths;
+* no gameplay dependencies in atmosphere helpers;
+* `.gd` files <250 lines.
+
+Не тестировать visual beauty exact color snapshots без необходимости.
+
+---
+
+## Final M16.3 verification gate
+
+После implementation обязательно выполнить:
+
+### Targeted
+
+* atmosphere/theme focused tests;
+* UI screen tests;
+* Setup tests;
+* GameOver tests;
+* affected widget tests;
+* affected layout tests.
+
+### Static
+
+* UI static boundaries;
+* architecture static scans;
+* `tools/run_static_scans.ps1`.
+
+### Functional regression
+
+* canonical smoke;
+* required integration tests;
+* replay tests.
+
+### Full suite
+
+* полный GUT suite.
+
+### Manual visual verification
+
+На `1280x720` и `1920x1080`:
+
+#### SetupScreen
+
+Проверить:
+
+* atmosphere unity;
+* all controls reachable;
+* text readable;
+* disabled state readable;
+* no clipping;
+* no overflow;
+* no default form feel.
+
+#### GameScreen
+
+Это final regression verification M16.3B, а не новый redesign pass.
+
+Проверить:
+
+* Main Table hierarchy preserved;
+* no theme regression;
+* no clipping;
+* no unreadable text;
+* no broken scrollbars;
+* no CardView contrast regression.
+
+#### GameOverScreen
+
+Проверить:
+
+* winner readable;
+* scores readable;
+* summary readable;
+* buttons reachable;
+* visual relation to same tabletop session;
+* no clipping.
+
+Report each:
+
+* `PASS`;
+* `FAIL`;
+* `SKIPPED` с причиной.
+
+Не заявлять visual PASS по inspection.
+
+---
+
+## Defect fix policy
+
+В M16.3C можно исправлять:
+
+* Setup atmosphere defect;
+* GameOver atmosphere defect;
+* final consistency defect;
+* unreadability caused by M16.3 styling;
+* scene parse/runtime error;
+* atmosphere-induced layout regression;
+* unsafe asset path;
+* static boundary gap;
+* test-confirmed regression.
+
+Не расширять final polish на unrelated gameplay или следующий milestone.
+
+Для каждого fix:
+
+1. evidence;
+2. mechanism;
+3. consequence;
+4. owner;
+5. minimal fix;
+6. regression protection;
+7. manual verification.
+
+---
+
+## Architecture boundaries
+
+M16.3C не должна:
+
+* читать `GameStateManager.state`;
+* мутировать gameplay state;
+* вызывать owner modules из atmosphere helpers;
+* consume random;
+* менять setup gameplay flow;
+* менять winner/score calculations;
+* менять public contracts;
+* менять replay semantics;
+* добавлять persistence;
+* добавлять gameplay state в Theme/scene decoration.
+
+Каждый `.gd` файл строго меньше 250 строк.
+
+---
+
+## Static forbidden patterns
+
+В atmosphere/helper files запрещены:
+
+* `GameStateManager.state`;
+* `MarketLogic`;
+* `PriceLogic`;
+* `PurchaseValidator`;
+* `PurchaseResolver`;
+* `CombatEngine`;
+* `ContractLogic`;
+* `StreetDealLogic`;
+* `ContactLogic`;
+* `AIBotController`;
+* `SeededRandom`;
+* `SeededPicker`;
+* `randf(`;
+* `randi(`;
+* `randomize(`;
+* `RandomNumberGenerator`;
+* `C:\Users\`;
+* runtime `CARD_STYLE_REFERENCE`;
+* `user://`;
+* direct gameplay mutation patterns.
+
+Не ослаблять existing scans.
+
+---
+
+## Порядок работы
+
+1. Изучи отдельный ПРОМТ-КОНТЕКСТ и M16.3 owner PRD.
+2. Зафиксируй HEAD/worktree.
+3. Подтверди M16.3A и M16.3B artifacts.
+4. Выполни targeted baseline без глубокого readiness-аудита M0–M16.2.
+5. Получи visual baseline Setup/Game/GameOver.
+6. Построй Setup audit matrix.
+7. Построй GameOver audit matrix.
+8. Проведи ограниченный consistency sweep.
+9. Предложи exact finalization plan.
+10. Дождись моего ОК.
+11. После ОК добавь focused regression tests для подтверждённых mechanisms.
+12. Реализуй Setup atmosphere.
+13. Реализуй GameOver atmosphere.
+14. Исправь только доказанные remaining consistency defects.
+15. Запусти targeted tests.
+16. Запусти static scans.
+17. Запусти canonical smoke.
+18. Запусти integration/replay gates.
+19. Запусти full GUT suite.
+20. Проведи final manual visual matrix.
+21. Выдай M16.3 closure report.
+
+---
+
+## Формат первого ответа
+
+До ОК:
+
+1. current HEAD/worktree;
+2. M16.3A status;
+3. M16.3B status;
+4. targeted baseline evidence;
+5. Setup visual baseline;
+6. Setup audit matrix;
+7. GameOver visual baseline;
+8. GameOver audit matrix;
+9. remaining consistency findings;
+10. exact files to change;
+11. test plan;
+12. manual matrix;
+13. risks;
+14. blockers/OQ;
+15. scope confirmation.
+
+Не пиши код.
+
+---
+
+## Формат final implementation report
+
+1. Summary.
+2. Changed files с полными `res://...` путями.
+3. Responsibility каждого файла.
+4. Setup atmosphere result.
+5. GameOver atmosphere result.
+6. Remaining consistency fixes.
+7. Regression coverage.
+8. Реально выполненные commands/tests/scans.
+9. Final viewport/render matrix.
+10. Known limitations.
+11. Full M16.3 Gate Checklist.
+
+---
+
+## M16.3C Gate Checklist
+
+* [ ] Current HEAD/worktree checked.
+* [ ] No repeated deep M0–M16.2 readiness audit performed.
+* [ ] M16.3A Foundation confirmed.
+* [ ] M16.3B Main Table confirmed.
+* [ ] Setup baseline captured.
+* [ ] Setup audit matrix prepared.
+* [ ] Setup no longer looks like default form UI.
+* [ ] Setup gameplay flow unchanged.
+* [ ] GameOver baseline captured.
+* [ ] GameOver audit matrix prepared.
+* [ ] GameOver belongs to same tabletop visual world.
+* [ ] Winner/score/summary semantics unchanged.
+* [ ] Remaining consistency sweep is evidence-driven.
+* [ ] Disabled/error/hover states remain readable.
+* [ ] No competing Theme system added.
+* [ ] No external runtime asset dependency.
+* [ ] No gameplay logic/state/random in atmosphere layer.
+* [ ] Focused atmosphere tests pass.
+* [ ] UI screen tests pass.
+* [ ] Affected layout/widget tests pass.
+* [ ] UI static boundaries pass.
+* [ ] Architecture static scans pass.
+* [ ] Canonical smoke passes.
+* [ ] Integration tests pass.
+* [ ] Replay tests pass.
+* [ ] Full GUT suite passes.
+* [ ] `tools/run_static_scans.ps1` passes.
+* [ ] Setup `1280x720` check reported honestly.
+* [ ] Setup `1920x1080` check reported honestly.
+* [ ] GameScreen `1280x720` final regression check reported honestly.
+* [ ] GameScreen `1920x1080` final regression check reported honestly.
+* [ ] GameOver `1280x720` check reported honestly.
+* [ ] GameOver `1920x1080` check reported honestly.
+* [ ] M16.4 animation scope not added.
+* [ ] M16.5 audio scope not added.
+* [ ] M16.6 UX clarity scope not added.
+* [ ] M17 hardening scope not added.
+* [ ] No gameplay rules changed.

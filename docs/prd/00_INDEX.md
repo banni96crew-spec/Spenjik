@@ -75,6 +75,7 @@ docs/
     19_IMPLEMENTATION_ORDER.md
     20_LLM_AGENT_RULES.md
     21_OPEN_QUESTIONS_AND_FIXES.md
+    22_FACTION_PROGRESSION.md
     M16.1_UI_LAYOUT_REWORK.md
     M16.2_CARD_VISUAL_SYSTEM.md
     M16.3_TABLETOP_ATMOSPHERE.md
@@ -107,6 +108,7 @@ File	Responsibility
 19_IMPLEMENTATION_ORDER.md	Step-by-step development order for Cursor / Claude
 20_LLM_AGENT_RULES.md	General LLM-agent rules, restrictions, guardrails
 21_OPEN_QUESTIONS_AND_FIXES.md	Resolved fixes, accepted decisions, and deferred non-MVP questions
+22_FACTION_PROGRESSION.md	Клубы, лояльность, квестовые награды и права фракций в будущей версии
 M16.1_UI_LAYOUT_REWORK.md	tabletop layout zones, responsive desktop composition, and M16.1 layout tests
 M16.2_CARD_VISUAL_SYSTEM.md	CardView visual grammar, type-driven card template, and card visual tests/static boundaries
 M16.3_TABLETOP_ATMOSPHERE.md	tabletop atmosphere, background/theme treatment, and non-copyright visual direction boundaries

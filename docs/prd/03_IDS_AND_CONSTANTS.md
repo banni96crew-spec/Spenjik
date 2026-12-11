@@ -180,6 +180,19 @@ const CARD_IDS := [
 	CARD_FEDERAL_RAID
 ]
 
+### 4.3. Идентификаторы фракционной версии
+
+Все 16 исходных значений сохраняются. Для будущего каталога добавляются 30 стабильных CardId. В строках фракций порядок соответствует квестам 1–8. Названия, цены и эффекты находятся в [каталоге](05_CARDS_DATABASE.md#каталог-фракционной-версии).
+
+| Группа | CardId |
+| --- | --- |
+| Постоянный рынок | `informant`, `stash`, `thug`, `cops` |
+| Общая ротация | `accountant`, `brothel`, `workshop`, `district_control`, `cartel`, `judge`, `bruiser`, `insider`, `saboteur`, `federal_raid` |
+| Рейдеры | `raider`, `barricade`, `stolen_goods_fence`, `seized_warehouse`, `cleaner`, `garage_ambush`, `trophy_salvage`, `grand_heist` |
+| Братки | `lookout`, `protection_racket`, `home_courtyard`, `garage_talk`, `under_our_protection`, `common_fund`, `district_authority`, `stand_for_the_block` |
+| Экономисты | `money_changer`, `fund_sign`, `fake_invoice`, `front_company`, `laundry`, `controlling_stake`, `shell_holding`, `shadow_exchange` |
+| Фанатики | `leader_portrait`, `accuser`, `human_chain`, `donation_cup`, `meeting_house`, `excommunication`, `tithe`, `apparition_day` |
+
 ## 5. CardTypes.gd
 
 ### 5.1. Responsibility
@@ -1258,7 +1271,6 @@ const ALWAYS_AVAILABLE_CARD_IDS := [
 ]
 
 const ROTATING_MARKET_POOL := [
-	GameIds.CARD_LAUNDRY,
 	GameIds.CARD_ACCOUNTANT,
 	GameIds.CARD_BROTHEL,
 	GameIds.CARD_WORKSHOP,
@@ -1266,11 +1278,12 @@ const ROTATING_MARKET_POOL := [
 	GameIds.CARD_CARTEL,
 	GameIds.CARD_JUDGE,
 	GameIds.CARD_BRUISER,
-	GameIds.CARD_CLEANER,
 	GameIds.CARD_INSIDER,
 	GameIds.CARD_SABOTEUR,
 	GameIds.CARD_FEDERAL_RAID
 ]
+
+Список §23.2 задаёт общие группы фракционной версии. В базовом MVP в общую ротацию также входили `laundry` и `cleaner`. Для каждого участника на рынке два фракционных места помимо базовых предложений. Порядок добора из личной колоды задан в §19 документа 06_ECONOMY_AND_MARKET.md.
 
 ### 23.3. Usage Rules
 
@@ -1486,7 +1499,7 @@ Minimum required tests:
 - PLAYER_IDS contains exactly 4 IDs.
 - PLAYER_IDS contains player_1, ai_1, ai_2, ai_3.
 - AI_PLAYER_IDS contains exactly 3 IDs.
-- CARD_IDS contains exactly 16 IDs.
+- For the base MVP, CARD_IDS contains exactly 16 IDs. For the faction catalog, validate the 46 IDs in §4.3.
 - CARD_IDS has no duplicates.
 - RoleIds.ALL has no duplicates.
 - ContractIds.ALL has no duplicates.

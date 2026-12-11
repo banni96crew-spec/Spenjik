@@ -34,3 +34,15 @@ static func title_divider(border_color: Color) -> StyleBoxFlat:
 	style.set_content_margin_top(0)
 	style.set_content_margin_bottom(0)
 	return style
+
+
+static func text_only_surface() -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0, 0, 0, 0)
+	style.border_color = Color(0, 0, 0, 0)
+	style.set_border_width_all(0)
+	style.set_corner_radius_all(0)
+	style.set_content_margin_all(CardVisualTokens.CONTENT_MARGIN)
+	style.shadow_color = Color(0, 0, 0, 0)
+	style.shadow_size = 0
+	return style

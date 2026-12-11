@@ -1,0 +1,186 @@
+# Релевантный стек для **M16.3A** (Visual Recovery)
+
+**M16.3A** — не отдельный PRD-milestone, а **критический срез M16.3**: физический стол (wood/felt/vignette/props/recess), без gameplay/API/state/random, с **Asset Gate** и **visual PASS по скриншотам**. Полный gate M16.3 закрывается позже (Setup/GameOver, кнопки, nameplates и т.д.).
+
+---
+
+## 1. Owner PRD и референсы (читать в этом порядке)
+
+| Приоритет | Документ | Зачем |
+|-----------|----------|--------|
+| **Owner** | `docs/prd/M16.3_TABLETOP_ATMOSPHERE.md` | Атмосфера, ассеты, theme, gate checklist §19 |
+| **Deps** | `docs/prd/M16.1_UI_LAYOUT_REWORK.md` | Топология layout — **не ломать** |
+| **Deps** | `docs/prd/M16.2_CARD_VISUAL_SYSTEM.md` | CardView — **не трогать** размеры/data flow |
+| **Arch** | `docs/prd/15_GODOT_ARCHITECTURE.md` | `res://` структура, UI→GSM |
+| **UX bounds** | `docs/prd/17_UI_UX_SPEC.md` | 1280×720 / 1920×1080, desktop flow |
+| **Tests** | `docs/prd/18_TEST_PLAN.md` §M16.3 | `test_tabletop_atmosphere.gd`, static boundaries |
+| **Order** | `docs/prd/19_IMPLEMENTATION_ORDER.md` §7.21 | Gate M16.3, запрет M16.4+ |
+| **Agent flow** | `docs/prd/20_LLM_AGENT_RULES.md` | Preflight, verification, forbidden behavior |
+| **Fixes/OQ** | `docs/prd/21_OPEN_QUESTIONS_AND_FIXES.md` | Перед любым gameplay-спором |
+| **Index** | `docs/prd/00_INDEX.md` | Навигация по owner |
+| **Ops** | `AGENTS.md` | Команды GUT, smoke, статус M0–M16 |
+| **Stack** | `.cursor/docs/technical-preferences.md` | Godot 4.6.2, Control/Theme |
+| **Style** | `.cursor/docs/coding-standards.md` | GDScript, 250 строк, typing |
+| **Engine** | `docs/engine-reference/godot/VERSION.md`, `current-best-practices.md` | CanvasLayer, StyleBoxTexture, Godot 4.6 API |
+
+**Не использовать как источник правил:** `PRD 2.4.txt`, `ROADMAP/` (только контекст), старый код как spec.
+
+---
+
+## 2. Правила Cursor (обязательные)
+
+| Правило | Роль для M16.3A |
+|---------|-----------------|
+| `00-project-overview.mdc` | SRP, no gameplay in UI, determinism, 250 lines |
+| `01-prd-compliance.mdc` | Owner PRD, protected contracts, OQ-* |
+| `02-agent-workflow.mdc` | Preflight, allowed files, pass/fail/not run |
+| `EXAMPLES.mdc` | Минимальный diff, без over-engineering |
+| `context7.mdc` | Только для **Godot API** при неясности |
+
+**Опционально (по триггеру):**
+- `18-refactoring-safety.mdc` — если трогаете scene topology (осторожно)
+- `15-performance.mdc` — если профилируете крупные текстуры / viewport
+
+---
+
+## 3. Агенты — рекомендуемый pipeline
+
+Утверждённая вами цепочка:
+
+```
+art-director → godot-specialist → ui-programmer/executor → art-director (visual review)
+```
+
+| Фаза | Агент | Задача |
+|------|--------|--------|
+| **Brief** | `art-director` | Prop spec, felt/recess, mood, pass bar |
+| **Diagnosis** | `godot-specialist` | CanvasLayer/visibility, StyleBox nine-patch, z_index, Theme |
+| **Implementation** | `ui-programmer` или `executor` | `.tscn`/`.tres`, assets, без `.gd` logic |
+| **Assets** | `technical-artist` | PNG alpha, recess retexture, StyleBox surfaces |
+| **Shaders** | `godot-shader-specialist` | Только если alpha в PNG недостаточен (временный cutout) |
+| **Visual gate** | `art-director` | PASS/CONCERNS/FAIL по скриншотам |
+| **Evidence** | `verifier` | GUT + static + smoke + replay green |
+| **Compliance** | `code-reviewer` | UI не мутирует state, scope creep |
+| **Runtime** | `qa-tester` | Setup→Match, 1280/1920, headless vs display capture |
+| **Blockers** | `debugger` | «Не запускается», crash, import errors |
+| **Plan stress** | `critic` | Asset Gate, no-reparent, no fake fallbacks |
+
+**Не вызывать для 3A:** `gameplay-programmer`, `ai-programmer`, `network-programmer`, `economy-designer`, narrative/audio directors (это M16.5+).
+
+---
+
+## 4. Skills — по фазам работы
+
+### Preflight / scope
+- `scope-check` — границы M16.3A vs M16.4–M17
+- `plan` — если план >5–7 PRD-файлов
+- `adopt` — вписаться в существующие conventions
+
+### Art & assets (Asset Gate)
+- `art-bible` — mood/tabletop identity
+- `asset-spec` — спека 13 PNG + 4 props
+- `asset-audit` — наличие/размер/alpha ассетов
+- `team-ui` — оркестратор UX→visual→impl→review (`--review lean`)
+
+### Implementation
+- `propagate-design-change` — **не нужен** (PRD не меняем)
+- `ai-slop-cleaner` — убрать `UIAtmosphereTokens`, лишние helpers
+
+### Verification
+- `smoke-check` — bootstrap + MVP smoke
+- `verify` — Definition of Done
+- `visual-verdict` — screenshot vs reference (порог 90+)
+- `gate-check` — формальный M16.3 gate (после 3A)
+- `regression-suite` — layout + CardView + replay
+- `test-evidence-review` — отчёт pass/fail/not run
+
+### После 3A (полный M16.3)
+- `team-polish` — кнопки, nameplates, Setup/GameOver atmosphere
+- `ux-review` / `ux-design` — читаемость на tan ledger
+
+---
+
+## 5. MCP — что использовать / не использовать
+
+| MCP | Релевантность для M16.3A |
+|-----|--------------------------|
+| **`user-sequential-thinking`** | ✅ План: Asset Gate → CanvasLayer fix → props → recess → verify |
+| **`user-context7`** | ✅ Godot 4.6: `CanvasLayer`, `StyleBoxTexture`, `TextureRect`, import |
+| **`user-filesystem`** | ⚪ Опционально для bulk asset ops |
+| **`user-git`** | ⚪ Только по запросу (commit/PR) |
+| **`cursor-ide-browser`** | ❌ Godot — desktop app, не web |
+| **clerk / supabase / docker / exa / firecrawl** | ❌ Вне scope MVP |
+
+---
+
+## 6. Allowed files (типичный scope M16.3A)
+
+```
+assets/ui/tabletop/*.png
+assets/ui/surfaces/*.png
+tools/generate_tabletop_props.py
+scenes/ui/widgets/TabletopBackground.tscn
+scenes/ui/screens/GameScreen.tscn
+scenes/game/GameRoot.tscn
+scenes/ui/panels/*Panel.tscn          # только theme_override styles
+themes/surfaces/*.tres
+themes/main_theme.tres
+tests/unit/test_tabletop_atmosphere.gd
+tests/fixtures/UIViewportCaptureRunner.*
+tests/integration/test_ui_viewport_capture.gd   # skip headless — известно
+```
+
+**Запрещено трогать без отдельного поручения:** `autoload/GameStateManager.gd`, `logic/**`, CardView topology, balance, IDs.
+
+---
+
+## 7. Тесты и verification commands
+
+| Проверка | Команда / файл |
+|----------|----------------|
+| Atmosphere unit | `test_tabletop_atmosphere.gd` |
+| UI static boundaries | `tests/static/test_ui_static_boundaries.gd` |
+| Layout regression | `tests/unit/test_ui_layout.gd` |
+| CardView | `tests/unit/test_card_view_visual_system.gd` |
+| Canonical smoke | `tests/integration/test_smoke_mvp.gd` |
+| Full GUT | `addons/gut/gut_cmdln.gd -gdir=res://tests -ginclude_subdirs` |
+| Static scans | `tools/run_static_scans.ps1` |
+| **Visual capture (display)** | `godot --path . res://tests/fixtures/UIViewportCaptureRunner.tscn` |
+| **Запуск игры** | F5 / `godot --path .` (main_scene `Main.tscn`) |
+
+**Visual PASS для 3A:** Income/Market/Action @1280×720 + Market/Action @1920×1080 — **глазами пользователя**; headless `get_image()` = null.
+
+---
+
+## 8. Известные инварианты M16.3A (из текущей работы)
+
+1. **Нет `CanvasLayer` для props** — иначе ghost на Setup при `GameScreen.visible=false`
+2. **Нет reparent** gameplay-узлов — только styles/overlays/siblings
+3. **13 PNG Asset Gate** до кода (tabletop + surfaces)
+4. **4 props** — true RGBA; пайплайн: `python tools/generate_tabletop_props.py`
+5. **`style_recess_well.tres`** — SCALE, не TILE с нулевым center
+6. **Не использовать** `NinePatchStyleBox` (не существует в Godot 4)
+
+---
+
+## 9. Out of scope для M16.3A
+
+- M16.4 animation / M16.5 audio / M16.6 UX clarity / M17
+- Gameplay, API, state schema, random step
+- Drag-and-drop, persistence, backend
+- Копирование Inscryption trade dress (только mood reference)
+
+---
+
+## 10. Минимальный рабочий чеклист агента на одну итерацию
+
+1. Preflight: owner PRD + FIX/OQ + allowed files  
+2. `art-director` → brief props/surfaces  
+3. `godot-specialist` → engine constraints (visibility, StyleBox)  
+4. Asset Gate → PNG on disk  
+5. Declarative `.tscn`/`.tres` changes  
+6. `test_tabletop_atmosphere` + layout + static  
+7. Display capture → `art-director` visual review  
+8. Full GUT + static scans перед «готово»
+
+Если нужно, могу оформить это как одностраничный **M16.3A control manifest** в `docs/` или как чеклист в `.cursor/skills/` — скажите, куда положить.
