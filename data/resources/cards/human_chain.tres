@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CardDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/cards/CardDefinition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "human_chain"
+title = "Human Chain"
+type = "defense"
+base_price = 2
+destination = "table"
+effect_summary = "Discard with an attack card to protect a Fanatic building."
+faction_id = "fanatics"
+tier = 1
+quest_number = 3

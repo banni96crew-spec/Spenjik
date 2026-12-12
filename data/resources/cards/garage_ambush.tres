@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CardDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/cards/CardDefinition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "garage_ambush"
+title = "Garage Ambush"
+type = "defense"
+base_price = 5
+destination = "table"
+effect_summary = "Discard to prevent up to 6 Nal of theft. Earn 2 for recent aggression."
+faction_id = "raiders"
+tier = 2
+quest_number = 6

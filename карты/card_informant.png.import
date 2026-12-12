@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cabkdqmta83ad"
-path="res://.godot/imported/card_informant.png-6fcc8bdc28e0fda5b6d31c4005852e79.ctex"
+path="res://.godot/imported/card_informant.png-f4134ff4c70686e14efa87e94a3af71a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/cards/illustrations/card_informant.png"
-dest_files=["res://.godot/imported/card_informant.png-6fcc8bdc28e0fda5b6d31c4005852e79.ctex"]
+source_file="res://карты/card_informant.png"
+dest_files=["res://.godot/imported/card_informant.png-f4134ff4c70686e14efa87e94a3af71a.ctex"]
 
 [params]
 

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/cards/CardDefinition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "protection_racket"
+title = "Protection Racket"
+type = "engine"
+base_price = 4
+destination = "table"
+max_per_player = 1
+effect_summary = "Gain 1 Nal during Income while a Stash is protected."
+faction_id = "brothers"
+tier = 1
+quest_number = 2

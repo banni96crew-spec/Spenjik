@@ -77,7 +77,7 @@ func _settle_layout() -> void:
 
 func _fill_many(state: Dictionary, player_id: String) -> void:
 	var player: Dictionary = TestPlayers.find(state, player_id)
-	for key: String in ["informers", "laundries", "accountants"]:
+	for key: String in ["informers", "accountants"]:
 		player["engine"][key] = 1
 	player["engine"]["brothel"] = true
 	for key: String in ["stash", "workshop", "district_control"]:
@@ -86,7 +86,7 @@ func _fill_many(state: Dictionary, player_id: String) -> void:
 	player["defense"]["cartel_state"] = DefenseStates.ACTIVE
 	player["defense"]["judge_state"] = DefenseStates.ACTIVE
 	player["hand"] = [
-		GameIds.CARD_THUG, GameIds.CARD_BRUISER, GameIds.CARD_CLEANER,
+		GameIds.CARD_THUG, GameIds.CARD_BRUISER,
 		GameIds.CARD_FEDERAL_RAID, GameIds.CARD_SABOTEUR, GameIds.CARD_INSIDER,
 	]
 

@@ -30,10 +30,10 @@ func test_side_orientation_switch_clears_all_card_containers() -> void:
 	var board_setup: Array = _board(WRAPPER.ORIENTATION_SIDE_LEFT)
 	var host: Control = board_setup[0]
 	var board: PlayerBoard = board_setup[1]
-	board.render(ai, {"profile_id": "enforcer"}, view["card_definitions"])
+	board.render(ai, {"profile_id": "enforcer"}, PresentationViewBuilder.cards_by_id())
 	await _settle_layout()
 	board.set_card_orientation(WRAPPER.ORIENTATION_NORMAL)
-	board.render(ai, {}, view["card_definitions"])
+	board.render(ai, {}, PresentationViewBuilder.cards_by_id())
 	await _settle_layout()
 	assert_eq(board.default_cards_row.get_child_count(), board.owned_cards_row.get_child_count())
 	assert_eq(board.default_cards_column.get_child_count(), 0)
@@ -50,13 +50,13 @@ func test_side_low_height_round_trip_clears_stale_cards() -> void:
 	var board_setup: Array = _board(WRAPPER.ORIENTATION_SIDE_LEFT)
 	var host: Control = board_setup[0]
 	var board: PlayerBoard = board_setup[1]
-	board.render(ai, {"profile_id": "enforcer"}, view["card_definitions"])
+	board.render(ai, {"profile_id": "enforcer"}, PresentationViewBuilder.cards_by_id())
 	await _settle_layout()
 	board.set_low_height_mode(true)
-	board.render(ai, {"profile_id": "enforcer"}, view["card_definitions"])
+	board.render(ai, {"profile_id": "enforcer"}, PresentationViewBuilder.cards_by_id())
 	await _settle_layout()
 	board.set_low_height_mode(false)
-	board.render(ai, {"profile_id": "enforcer"}, view["card_definitions"])
+	board.render(ai, {"profile_id": "enforcer"}, PresentationViewBuilder.cards_by_id())
 	await _settle_layout()
 	assert_eq(board.default_cards_column.get_child_count(), board.owned_cards_row.get_child_count())
 	assert_eq(board.default_cards_row.get_child_count(), 0)
@@ -73,7 +73,7 @@ func _assert_side_dense_vertical(orientation: String, player_id: String) -> void
 	var board_setup: Array = _board(orientation)
 	var host: Control = board_setup[0]
 	var board: PlayerBoard = board_setup[1]
-	board.render(ai, {"profile_id": "enforcer"}, view["card_definitions"])
+	board.render(ai, {"profile_id": "enforcer"}, PresentationViewBuilder.cards_by_id())
 	await _settle_layout()
 	var scroll: ScrollContainer = board.owned_cards_scroll
 	var column: VBoxContainer = board.default_cards_column

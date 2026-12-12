@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/cards/CardDefinition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "barricade"
+title = "Barricade"
+type = "defense"
+base_price = 4
+destination = "table"
+max_per_player = 1
+effect_summary = "Reduce the first effective theft each round by 3 Nal."
+faction_id = "raiders"
+tier = 1
+quest_number = 2

@@ -23,6 +23,7 @@ func test_canonical_mvp_smoke_reaches_valid_market() -> void:
 	var setup_state: Dictionary = GameStateManager.get_state_snapshot()
 	assert_true(GameStateValidator.validate_game_state(setup_state)["ok"])
 	assert_eq(setup_state["current_phase"], PhaseIds.INCOME)
+	_assert_common_card_definitions()
 	assert_eq(setup_state["players"].size(), 4)
 	assert_eq(
 		_player_ids(setup_state),
@@ -38,6 +39,7 @@ func test_canonical_mvp_smoke_reaches_valid_market() -> void:
 		)["ok"]
 	)
 	assert_eq(market_state["current_phase"], PhaseIds.MARKET)
+	_assert_common_card_definitions()
 	assert_eq(market_state["random"]["step"], setup_state["random"]["step"] + 12)
 	assert_has(
 		_event_types(market_state),
@@ -47,6 +49,15 @@ func test_canonical_mvp_smoke_reaches_valid_market() -> void:
 		market_state["combat_log"][-1]["event_type"],
 		LogEventTypes.PHASE_CHANGED
 	)
+
+
+func _assert_common_card_definitions() -> void:
+	var definitions: Dictionary = GameStateManager.get_view()["view"]["card_definitions"]
+	assert_eq(definitions.keys(), [
+		"informant", "stash", "thug", "cops", "accountant", "brothel",
+		"workshop", "district_control", "cartel", "judge", "bruiser",
+		"insider", "saboteur", "federal_raid",
+	])
 
 
 func _event_types(state: Dictionary) -> Array[String]:

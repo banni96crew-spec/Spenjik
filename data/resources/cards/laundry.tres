@@ -11,3 +11,6 @@ base_price = 8
 destination = "table"
 max_per_player = 0
 effect_summary = "+2 Nal during Income"
+faction_id = "economists"
+tier = 2
+quest_number = 5

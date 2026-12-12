@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CardDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/cards/CardDefinition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "leader_portrait"
+title = "Leader Portrait"
+type = "status"
+base_price = 5
+destination = "table"
+effect_summary = "Stash. Pay 2 Nal for a rite that grants 1 VP."
+faction_id = "fanatics"
+tier = 1
+quest_number = 1

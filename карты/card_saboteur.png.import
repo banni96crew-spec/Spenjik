@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://kxenpko0n63d"
-path="res://.godot/imported/card_saboteur.png-e537b226ddd7322244c5a50e5b8c561c.ctex"
+path="res://.godot/imported/card_saboteur.png-5ec1d90a7cf93b2ff1ee84cfc3b5f3c3.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/cards/illustrations/card_saboteur.png"
-dest_files=["res://.godot/imported/card_saboteur.png-e537b226ddd7322244c5a50e5b8c561c.ctex"]
+source_file="res://карты/card_saboteur.png"
+dest_files=["res://.godot/imported/card_saboteur.png-5ec1d90a7cf93b2ff1ee84cfc3b5f3c3.ctex"]
 
 [params]
 

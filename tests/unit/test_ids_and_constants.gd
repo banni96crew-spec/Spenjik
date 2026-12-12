@@ -2,6 +2,7 @@ extends GutTest
 
 const REQUIRED_FILES: Array[String] = [
 	"GameIds.gd",
+	"FactionIds.gd",
 	"PhaseIds.gd",
 	"AttackModes.gd",
 	"ValidationErrors.gd",
@@ -38,7 +39,7 @@ func test_player_and_card_ids_match_owner_prds() -> void:
 		["player_1", "ai_1", "ai_2", "ai_3"]
 	)
 	assert_eq(GameIds.AI_PLAYER_IDS, ["ai_1", "ai_2", "ai_3"])
-	assert_eq(GameIds.CARD_IDS.size(), 16)
+	assert_eq(GameIds.CARD_IDS.size(), 46)
 	assert_eq(
 		GameIds.CARD_IDS,
 		[
@@ -46,10 +47,21 @@ func test_player_and_card_ids_match_owner_prds() -> void:
 			"stash", "workshop", "district_control", "cops",
 			"cartel", "judge", "thug", "bruiser", "cleaner",
 			"insider", "saboteur", "federal_raid",
+			"raider", "barricade", "stolen_goods_fence",
+			"seized_warehouse", "garage_ambush", "trophy_salvage",
+			"grand_heist", "lookout", "protection_racket",
+			"home_courtyard", "garage_talk", "under_our_protection",
+			"common_fund", "district_authority", "stand_for_the_block",
+			"money_changer", "fund_sign", "fake_invoice",
+			"front_company", "controlling_stake", "shell_holding",
+			"shadow_exchange", "leader_portrait", "accuser",
+			"human_chain", "donation_cup", "meeting_house",
+			"excommunication", "tithe", "apparition_day",
 		]
 	)
 	_assert_no_duplicates(GameIds.PLAYER_IDS)
 	_assert_no_duplicates(GameIds.CARD_IDS)
+	assert_eq(FactionIds.ALL, ["raiders", "brothers", "economists", "fanatics"])
 
 
 func test_core_ids_match_owner_prds() -> void:

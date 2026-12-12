@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CardDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/cards/CardDefinition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "stand_for_the_block"
+title = "Stand for the Block"
+type = "defense"
+base_price = 8
+destination = "table"
+effect_summary = "Provoke all rivals. Block twice. Gain up to 1 VP."
+faction_id = "brothers"
+tier = 2
+quest_number = 8
+requires_faction_membership = true
+max_purchases_per_match = 1

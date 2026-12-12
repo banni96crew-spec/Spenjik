@@ -27,7 +27,7 @@ func test_player_board_scene_has_bounded_owned_cards_scroll() -> void:
 func test_player_board_renders_owned_cards_for_human_and_ai() -> void:
 	assert_true(GameStateManager.start_new_game(_valid_config())["ok"])
 	var view: Dictionary = GameStateManager.get_view()["view"]
-	var definitions: Dictionary = view["card_definitions"]
+	var definitions: Dictionary = PresentationViewBuilder.cards_by_id()
 	var human: Dictionary = _player(view, GameIds.PLAYER_HUMAN).duplicate(true)
 	var ai: Dictionary = _player(view, GameIds.PLAYER_AI_1).duplicate(true)
 	human["engine"]["laundries"] = 2
@@ -79,8 +79,9 @@ func test_low_height_board_uses_compact_card_strip_without_accumulation() -> voi
 	var board: PlayerBoard = BOARD_SCENE.instantiate()
 	add_child_autofree(board)
 	board.set_low_height_mode(true)
-	board.render(human, {}, view["card_definitions"])
-	board.render(human, {}, view["card_definitions"])
+	var definitions: Dictionary = PresentationViewBuilder.cards_by_id()
+	board.render(human, {}, definitions)
+	board.render(human, {}, definitions)
 	assert_false(board.layout.visible)
 	assert_true(board.get_node("%CompactLayout").visible)
 	assert_true(board.owned_cards_row.get_parent() is ScrollContainer)

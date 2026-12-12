@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cvgwmsb26qaej"
-path="res://.godot/imported/card_stash.png-81d85d85d4c32f21a81bc80c905c65ef.ctex"
+path="res://.godot/imported/card_stash.png-9e7a8d91311389ab77f769e8f7b06294.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/cards/illustrations/card_stash.png"
-dest_files=["res://.godot/imported/card_stash.png-81d85d85d4c32f21a81bc80c905c65ef.ctex"]
+source_file="res://карты/card_stash.png"
+dest_files=["res://.godot/imported/card_stash.png-9e7a8d91311389ab77f769e8f7b06294.ctex"]
 
 [params]
 

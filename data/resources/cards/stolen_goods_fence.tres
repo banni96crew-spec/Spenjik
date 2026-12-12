@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/cards/CardDefinition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "stolen_goods_fence"
+title = "Stolen Goods Fence"
+type = "engine"
+base_price = 7
+destination = "table"
+max_per_player = 1
+effect_summary = "Gain 2 Nal for your first successful attack each round."
+faction_id = "raiders"
+tier = 1
+quest_number = 3

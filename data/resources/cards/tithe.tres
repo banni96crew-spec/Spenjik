@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/cards/CardDefinition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "tithe"
+title = "Tithe"
+type = "engine"
+base_price = 7
+destination = "table"
+max_per_player = 1
+effect_summary = "Income: 1 Nal +1 per dedicated site (max 3)."
+faction_id = "fanatics"
+tier = 2
+quest_number = 7

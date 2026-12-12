@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://8deqjyasu4co"
-path="res://.godot/imported/card_accountant.png-cc56129e2677ce6677af3b3a43701d7a.ctex"
+path="res://.godot/imported/card_accountant.png-5b6329e9eaa6d984539d7781c8960fd6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/cards/illustrations/card_accountant.png"
-dest_files=["res://.godot/imported/card_accountant.png-cc56129e2677ce6677af3b3a43701d7a.ctex"]
+source_file="res://карты/card_accountant.png"
+dest_files=["res://.godot/imported/card_accountant.png-5b6329e9eaa6d984539d7781c8960fd6.ctex"]
 
 [params]
 

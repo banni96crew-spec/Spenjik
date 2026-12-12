@@ -5,7 +5,9 @@ static func build_view(state: Dictionary) -> Dictionary:
 	if state.is_empty():
 		return _failure()
 	var view: Dictionary = state.duplicate(true)
-	view["card_definitions"] = PresentationViewBuilder.cards_by_id()
+	view["card_definitions"] = PresentationViewBuilder.cards_by_id(
+		MarketLogic.ALWAYS_AVAILABLE_CARD_IDS + MarketLogic.ROTATING_MARKET_POOL
+	)
 	view["selected_role"] = PresentationViewBuilder.role(
 		RoleCatalog.get_by_id(state["selected_role_id"])
 	)

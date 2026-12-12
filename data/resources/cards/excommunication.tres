@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CardDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/cards/CardDefinition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "excommunication"
+title = "Excommunication"
+type = "war"
+base_price = 5
+destination = "hand"
+effect_summary = "Destroy a Stash. A successful hit allows an immediate rite."
+faction_id = "fanatics"
+tier = 2
+quest_number = 6

@@ -14,10 +14,12 @@ static func card(definition: CardDefinition) -> Dictionary:
 	}
 
 
-static func cards_by_id() -> Dictionary:
+static func cards_by_id(card_ids: Array = GameIds.CARD_IDS) -> Dictionary:
 	var result: Dictionary = {}
-	for definition: CardDefinition in CardCatalog.get_all():
-		result[definition.id] = card(definition)
+	for card_id: String in card_ids:
+		var definition: CardDefinition = CardCatalog.get_by_id(card_id)
+		if definition != null:
+			result[card_id] = card(definition)
 	return result
 
 

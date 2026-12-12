@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CardDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/cards/CardDefinition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "meeting_house"
+title = "Meeting House"
+type = "status"
+base_price = 12
+destination = "table"
+effect_summary = "+2 VP. Workshop. Pay 3 Nal for a rite that grants 1 more VP."
+faction_id = "fanatics"
+tier = 2
+quest_number = 5

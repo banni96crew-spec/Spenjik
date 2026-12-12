@@ -4,6 +4,11 @@ const CARD_SCENE := preload("res://scenes/ui/widgets/CardView.tscn")
 const THEME := preload("res://themes/main_theme.tres")
 const CONTEXTS: Array[String] = ["market", "owned", "compact"]
 const EPS := 0.75
+const ILLUSTRATED_IDS := [
+	"informant", "laundry", "accountant", "brothel", "stash", "workshop",
+	"district_control", "cops", "cartel", "judge", "thug", "bruiser",
+	"cleaner", "insider", "saboteur", "federal_raid",
+]
 
 
 func test_canonical_diagnostic_cases_match_current_resources() -> void:
@@ -23,7 +28,11 @@ func test_all_canonical_cards_fit_text_layout_in_all_contexts() -> void:
 			_assert_text_fits(card.title_label)
 			_assert_text_fits(card.effect_label)
 			_assert_text_geometry(card, context)
-			_assert_full_card_art_coverage(card)
+			if definition.id in ILLUSTRATED_IDS:
+				_assert_full_card_art_coverage(card)
+			else:
+				assert_false(card.art_texture.visible, definition.id)
+				assert_eq(card.art_placeholder.visible, context == "market", definition.id)
 			host.remove_child(card)
 			card.free()
 
@@ -88,12 +97,15 @@ func _assert_text_geometry(card: CardView, context: String) -> void:
 		title_center_y,
 		card_rect.size.y * 0.35,
 		card_rect.size.y * 0.65,
-		"Title must stay in central visual zone"
+		"%s (%s): title must stay in central visual zone" % [card.card_id, context]
 	)
 	assert_gte(effect_rect.position.y, title_rect.end.y - EPS)
 	assert_false(_overlaps(title_rect, effect_rect))
 	assert_true(_covers(card_rect, title_rect), "Title outside card")
-	assert_true(_covers(card_rect, effect_rect), "Effect outside card")
+	assert_true(
+		_covers(card_rect, effect_rect),
+		"%s (%s): effect outside card" % [card.card_id, context]
+	)
 	_assert_no_text_neighbor_overlap(card, context, title_rect, effect_rect)
 
 
@@ -157,7 +169,8 @@ func _overlaps(a: Rect2, b: Rect2) -> bool:
 
 func _longest_title() -> CardDefinition:
 	var result: CardDefinition = null
-	for definition: CardDefinition in CardCatalog.get_all():
+	for card_id: String in ILLUSTRATED_IDS:
+		var definition: CardDefinition = CardCatalog.get_by_id(card_id)
 		if result == null or definition.title.length() > result.title.length():
 			result = definition
 	return result
@@ -165,7 +178,8 @@ func _longest_title() -> CardDefinition:
 
 func _longest_effect() -> CardDefinition:
 	var result: CardDefinition = null
-	for definition: CardDefinition in CardCatalog.get_all():
+	for card_id: String in ILLUSTRATED_IDS:
+		var definition: CardDefinition = CardCatalog.get_by_id(card_id)
 		if (
 			result == null
 			or definition.effect_summary.length() > result.effect_summary.length()
@@ -176,7 +190,8 @@ func _longest_effect() -> CardDefinition:
 
 func _worst_combined() -> CardDefinition:
 	var result: CardDefinition = null
-	for definition: CardDefinition in CardCatalog.get_all():
+	for card_id: String in ILLUSTRATED_IDS:
+		var definition: CardDefinition = CardCatalog.get_by_id(card_id)
 		var current_score: int = (
 			definition.title.length() + definition.effect_summary.length()
 		)

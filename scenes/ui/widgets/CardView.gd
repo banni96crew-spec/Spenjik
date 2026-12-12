@@ -94,8 +94,6 @@ func set_card(
 		set_selected(bool(data.get("selected", false)))
 	_apply_layout_context(str(data.get("context", "market")))
 	_update_count_badge(data)
-	if _layout_context == "compact":
-		base_price_label.visible = false
 	_update_art_texture()
 	tooltip_text = "%s\n%s" % [title_label.text, effect_label.text]
 	_apply_visuals()
@@ -125,10 +123,7 @@ func _apply_layout_context(context: String) -> void:
 	_price_row.visible = not is_compact and not is_owned
 	select_button.visible = not is_compact and not is_owned
 	type_marker_top.visible = true
-	_art_frame.custom_minimum_size = (
-		CardVisualTokens.COMPACT_CARD_SIZE
-		if is_compact else CardVisualTokens.MARKET_CARD_SIZE
-	)
+	_art_frame.custom_minimum_size = card_size
 	art_placeholder.visible = true
 	title_label.visible = true
 	effect_label.visible = true
@@ -186,25 +181,22 @@ func _update_art_texture() -> void:
 	if ResourceLoader.exists(path):
 		texture = load(path) as Texture2D
 
-	if texture != null:
+	_placeholder_art = texture == null
+	art_texture.visible = not _placeholder_art
+	art_placeholder.visible = _placeholder_art
+	if not _placeholder_art:
 		art_texture.set("texture", texture)
-		art_texture.visible = true
-		art_placeholder.visible = false
-		_placeholder_art = false
-	else:
-		# Missing-art is expected: keep placeholder label visible,
-		# but fade it in placeholder-only state (handled in _apply_visuals).
-		art_texture.visible = false
-		art_placeholder.visible = true
-		_placeholder_art = true
 
 
 func _apply_visuals() -> void:
 	var accent: Color = _type_style.get("accent", CardVisualTokens.INK)
-	# Only remove card surfaces for placeholder-only cards (missing illustration),
-	# so real cards remain visible in AI/player zones.
-	if _uses_zone_text_only_presentation():
-		_apply_zone_text_only_visuals(accent)
+	title_label.add_theme_color_override("font_color", CardVisualTokens.INK)
+	effect_label.add_theme_color_override("font_color", CardVisualTokens.INK)
+	type_marker_top.set_marker_color(accent)
+	count_badge.add_theme_color_override("font_color", CardVisualTokens.INK)
+	# Keep illustrated cards visible in player zones.
+	if _placeholder_art and _layout_context in ["compact", "owned"]:
+		_apply_zone_text_only_visuals()
 		return
 	var border: Color = _type_style.get("border", CardVisualTokens.INK)
 	if _hovered and not _disabled_visual:
@@ -218,11 +210,7 @@ func _apply_visuals() -> void:
 	_art_frame.add_theme_stylebox_override(
 		"panel", CardVisualStyle.art_frame(border)
 	)
-	title_label.add_theme_color_override("font_color", CardVisualTokens.INK)
-	effect_label.add_theme_color_override("font_color", CardVisualTokens.INK)
-	type_marker_top.set_marker_color(accent)
 	art_placeholder.add_theme_color_override("font_color", CardVisualTokens.GRIME)
-	count_badge.add_theme_color_override("font_color", CardVisualTokens.INK)
 	var price_color: Color = (
 		CardVisualTokens.UNAVAILABLE_PRICE
 		if not _affordable else CardVisualTokens.INK
@@ -235,20 +223,11 @@ func _apply_visuals() -> void:
 	_art_frame.modulate = Color.WHITE
 
 
-func _uses_zone_text_only_presentation() -> bool:
-	return _placeholder_art and _layout_context in ["compact", "owned"]
-
-
-func _apply_zone_text_only_visuals(accent: Color) -> void:
+func _apply_zone_text_only_visuals() -> void:
 	var transparent_surface: StyleBoxFlat = CardVisualStyle.text_only_surface()
 	_card_surface.add_theme_stylebox_override("panel", transparent_surface)
 	_art_frame.add_theme_stylebox_override("panel", transparent_surface)
-	art_texture.visible = false
 	art_placeholder.visible = false
-	title_label.add_theme_color_override("font_color", CardVisualTokens.INK)
-	effect_label.add_theme_color_override("font_color", CardVisualTokens.INK)
-	type_marker_top.set_marker_color(accent)
-	count_badge.add_theme_color_override("font_color", CardVisualTokens.INK)
 	_card_surface.modulate = Color.WHITE
 	_art_frame.modulate = Color.WHITE
 

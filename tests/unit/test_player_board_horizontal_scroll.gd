@@ -15,7 +15,7 @@ func test_side_ai_many_owned_displays_use_vertical_bounded_scroll() -> void:
 	board.set_card_orientation(WRAPPER_SCRIPT.ORIENTATION_SIDE_LEFT)
 	board.set_card_presentation(PlayerBoard.CARD_PRESENTATION_FULL)
 	board.custom_minimum_size = Vector2(256, 400)
-	board.render(ai, {"profile_id": "enforcer"}, view["card_definitions"])
+	board.render(ai, {"profile_id": "enforcer"}, PresentationViewBuilder.cards_by_id())
 	await get_tree().process_frame
 	await get_tree().process_frame
 	assert_eq(

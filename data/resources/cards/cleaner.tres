@@ -11,3 +11,6 @@ base_price = 9
 destination = "hand"
 max_per_player = 0
 effect_summary = "Steal Nal or destroy Workshop"
+faction_id = "raiders"
+tier = 2
+quest_number = 5

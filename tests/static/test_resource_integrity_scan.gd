@@ -17,7 +17,16 @@ const FORBIDDEN_RESOURCE_FIELDS: Array[String] = [
 
 func test_exact_resource_file_count_and_no_extra_tres() -> void:
 	var paths: Array[String] = _resource_paths()
-	assert_eq(paths.size(), 53)
+	assert_eq(paths.size(), 83)
+	var actual_card_paths: Array[String] = []
+	for path: String in paths:
+		if path.begins_with("res://data/resources/cards/"):
+			actual_card_paths.append(path)
+	var expected_card_paths: Array[String] = []
+	for card_id: String in GameIds.CARD_IDS:
+		expected_card_paths.append("res://data/resources/cards/%s.tres" % card_id)
+	expected_card_paths.sort()
+	assert_eq(actual_card_paths, expected_card_paths)
 
 
 func test_resources_contain_no_runtime_state_fields() -> void:
@@ -35,7 +44,7 @@ func test_resources_contain_no_runtime_state_fields() -> void:
 
 
 func test_every_resource_loads_through_its_catalog() -> void:
-	assert_eq(CardCatalog.get_all().size(), 16)
+	assert_eq(CardCatalog.get_all().size(), 46)
 	assert_eq(RoleCatalog.get_all().size(), 4)
 	assert_eq(ContractCatalog.get_all().size(), 7)
 	assert_eq(ContactCatalog.get_all().size(), 3)

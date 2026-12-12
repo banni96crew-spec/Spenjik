@@ -22,7 +22,7 @@ func test_baseline_market_layout_measurements() -> void:
 func test_dense_board_layout_measurements() -> void:
 	assert_true(GameStateManager.start_new_game(_valid_config())["ok"])
 	var view: Dictionary = GameStateManager.get_view()["view"]
-	var definitions: Dictionary = view["card_definitions"]
+	var definitions: Dictionary = PresentationViewBuilder.cards_by_id()
 	var human: Dictionary = _player(view, GameIds.PLAYER_HUMAN).duplicate(true)
 	human["engine"]["laundries"] = 1
 	human["hand"] = [GameIds.CARD_THUG]

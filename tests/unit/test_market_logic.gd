@@ -28,6 +28,25 @@ func test_market_generation_is_deterministic_unique_and_uses_exact_steps() -> vo
 		assert_eq(state, before)
 
 
+func test_shared_market_uses_only_the_fourteen_common_kinds() -> void:
+	assert_eq(MarketLogic.ALWAYS_AVAILABLE_CARD_IDS, [
+		"informant", "stash", "thug", "cops",
+	])
+	assert_eq(MarketLogic.ROTATING_MARKET_POOL, [
+		"accountant", "brothel", "workshop", "district_control", "cartel",
+		"judge", "bruiser", "insider", "saboteur", "federal_raid",
+	])
+	var federal_raid_offered := false
+	for index: int in range(16):
+		var state: Dictionary = _income_state("common_cards_%d" % index, 0)
+		var result: Dictionary = MarketLogic.generate_market(state)
+		assert_true(result["ok"])
+		for card_id: String in result["market"]["all_available_card_ids"]:
+			assert_eq(CardCatalog.get_by_id(card_id).faction_id, "", card_id)
+			federal_raid_offered = federal_raid_offered or card_id == "federal_raid"
+	assert_true(federal_raid_offered)
+
+
 func test_purchase_validation_errors_do_not_mutate_state() -> void:
 	var state: Dictionary = _market_state([GameIds.CARD_STASH])
 	var human: Dictionary = TestPlayers.find(state, GameIds.PLAYER_HUMAN)

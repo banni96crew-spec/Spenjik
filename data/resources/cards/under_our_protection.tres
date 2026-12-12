@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/cards/CardDefinition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "under_our_protection"
+title = "Under Our Protection"
+type = "defense"
+base_price = 3
+destination = "table"
+effect_summary = "Mark one site and one rival. Gain 1 VP for blocking their attack."
+faction_id = "brothers"
+tier = 2
+quest_number = 5
+requires_faction_membership = true

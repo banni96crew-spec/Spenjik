@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CardDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/cards/CardDefinition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "home_courtyard"
+title = "Home Courtyard"
+type = "status"
+base_price = 8
+destination = "table"
+effect_summary = "+1 VP. Stash. The first Lookout defense is free."
+faction_id = "brothers"
+tier = 1
+quest_number = 3

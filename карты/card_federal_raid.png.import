@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bbrac51li3e1v"
-path="res://.godot/imported/card_federal_raid.png-88c5415284b24caa0f3e08e4fecf188e.ctex"
+path="res://.godot/imported/card_federal_raid.png-5929e3dfdb4f0c93092852b4fabd2cce.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/cards/illustrations/card_federal_raid.png"
-dest_files=["res://.godot/imported/card_federal_raid.png-88c5415284b24caa0f3e08e4fecf188e.ctex"]
+source_file="res://карты/card_federal_raid.png"
+dest_files=["res://.godot/imported/card_federal_raid.png-5929e3dfdb4f0c93092852b4fabd2cce.ctex"]
 
 [params]
 

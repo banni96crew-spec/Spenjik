@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CardDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/cards/CardDefinition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "apparition_day"
+title = "Apparition Day"
+type = "status"
+base_price = 13
+destination = "table"
+effect_summary = "+2 VP. Pay 4 Nal for a ceremony that adds 1–3 VP."
+faction_id = "fanatics"
+tier = 2
+quest_number = 8
+requires_faction_membership = true
+max_purchases_per_match = 1

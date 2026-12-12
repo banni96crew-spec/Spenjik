@@ -8,7 +8,7 @@ func test_center_dense_low_height_round_trip_restores_topology() -> void:
 	assert_true(GameStateManager.start_new_game(_valid_config())["ok"])
 	var view: Dictionary = GameStateManager.get_view()["view"]
 	var human: Dictionary = _player(view, GameIds.PLAYER_HUMAN).duplicate(true)
-	human["engine"]["laundries"] = 1
+	human["engine"]["informers"] = 1
 	var board: PlayerBoard = BOARD_SCENE.instantiate()
 	add_child_autofree(board)
 	board.render(human, {}, view["card_definitions"])
@@ -79,7 +79,7 @@ func test_low_height_round_trip_restores_center_dense_topology() -> void:
 	assert_true(GameStateManager.start_new_game(_valid_config())["ok"])
 	var view: Dictionary = GameStateManager.get_view()["view"]
 	var human: Dictionary = _player(view, GameIds.PLAYER_HUMAN).duplicate(true)
-	human["engine"]["laundries"] = 1
+	human["engine"]["informers"] = 1
 	var board: PlayerBoard = BOARD_SCENE.instantiate()
 	add_child_autofree(board)
 	board.render(human, {}, view["card_definitions"])

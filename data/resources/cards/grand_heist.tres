@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CardDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/cards/CardDefinition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "grand_heist"
+title = "Grand Heist"
+type = "war"
+base_price = 14
+destination = "hand"
+effect_summary = "Two rivals: steal up to 8 Nal each or replace one theft with demolition."
+faction_id = "raiders"
+tier = 2
+quest_number = 8
+requires_faction_membership = true
+max_purchases_per_match = 1
