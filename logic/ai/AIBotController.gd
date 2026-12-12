@@ -91,6 +91,8 @@ static func _market_failure(
 ## Runs the full AI Action turn: one probability roll, an unblocked attack loop,
 ## a fallback when no unblocked attack was possible, then phase-safe end (§8.3).
 static func run_action_for_ai(state: Dictionary, player_id: String) -> Dictionary:
+	if not FactionRuntime.pending(state).is_empty():
+		return _action_failure(state, ValidationErrors.PHASE_NOT_READY, player_id, "")
 	var resolved: Dictionary = _resolve_profile(state, player_id, PhaseIds.ACTION)
 	if not resolved["ok"]:
 		return _action_failure(state, resolved["error"], player_id, "")
@@ -113,10 +115,12 @@ static func run_action_for_ai(state: Dictionary, player_id: String) -> Dictionar
 		working = _with_random(working, roll["random"])
 		attack_roll = roll["value"]
 		if attack_roll <= profile.attack_probability:
-			var loop: Dictionary = _attack_loop(working, player_id, profile, war_cards.size())
+			var loop: Dictionary = run_attack_loop(working, player_id, profile, war_cards.size())
 			working = loop["state"]
 			attacks = loop["attacks"]
 			log_entries = loop["log_entries"]
+			if not FactionRuntime.pending(working).is_empty():
+				return AIWaitingTurn.suspend(working, player_id, profile, attack_roll, attacks, log_entries)
 			var remaining: Dictionary = AIActionLogic.build_attack_options(
 				working, player_id, profile
 			)
@@ -128,6 +132,8 @@ static func run_action_for_ai(state: Dictionary, player_id: String) -> Dictionar
 				attacks.append_array(fb["attacks"])
 				fallback_used = fb["fallback_used"]
 				log_entries.append_array(fb["log_entries"])
+	if not FactionRuntime.pending(working).is_empty():
+		return AIWaitingTurn.suspend(working, player_id, profile, attack_roll, attacks, log_entries)
 	var ended: Dictionary = GamePhaseController.end_action_for_player(working, player_id)
 	if not ended["ok"]:
 		return _action_failure(state, ended["error"], player_id, profile.id)
@@ -141,7 +147,7 @@ static func run_action_for_ai(state: Dictionary, player_id: String) -> Dictionar
 	}
 
 
-static func _attack_loop(
+static func run_attack_loop(
 	state: Dictionary,
 	player_id: String,
 	profile: AIProfileDefinition,
@@ -163,8 +169,11 @@ static func _attack_loop(
 		if not resolved["ok"]:
 			break
 		working = resolved["state"]
-		attacks.append(_attack_record(resolved))
 		log_entries.append_array(resolved["log_entries"])
+		if not resolved["cards_consumed"].is_empty():
+			attacks.append(_attack_record(resolved))
+		if not FactionRuntime.pending(working).is_empty():
+			break
 	return {"state": working, "attacks": attacks, "log_entries": log_entries}
 
 

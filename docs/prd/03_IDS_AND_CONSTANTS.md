@@ -1007,6 +1007,8 @@ Events are appended to the same candidate GameState transaction as their state c
 
 ### 19.5. Complete LogEventTypes Payload Contract
 
+`CARD_EFFECT_RESOLVED` uses the stable value `card_effect_resolved`. Its exact details are `effect_id` (a nonempty string) and `payload` (a serializable Dictionary). The normal event envelope records the acting player and source card. Ritual payments and subsequent faction choices append this event in the same transaction as their effects.
+
 | Event type | Created when | Required `details` fields | State relationship | Consumers |
 | --- | --- | --- | --- | --- |
 | `MATCH_STARTED` | `start_new_game` commits. | `game_seed`, `turf_level`, `selected_role_id`, `contract_offer_ids`, `selected_contract_id`, `ai_profile_ids`, `strong_ai_player_id` | Records the committed setup snapshot. | UI, debug, tests, analytics; not AI state. |

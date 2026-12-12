@@ -49,3 +49,15 @@ static func log_entry(entry: Dictionary) -> String:
 			"_", " "
 		).capitalize(),
 	]
+
+
+static func combat_preview(preview: Dictionary) -> String:
+	if not preview["ok"]:
+		return ErrorTextMap.to_text(preview["error"])
+	if preview.has("legs"):
+		return "\n".join(preview["legs"].map(func(leg: Dictionary) -> String:
+			return "Steal: %d · Destroy: %s · Blocked: %s" % [leg.get("stealable_nal", 0), leg.get("would_destroy", ""), leg.get("would_be_blocked", false)]))
+	return "Blocked: %s · Steal: %d · Destroy: %s\nConsumes: %s" % [
+		str(preview["would_be_blocked"]), int(preview["stealable_nal"]), str(preview["would_destroy"]),
+		", ".join(preview["cards_that_would_be_consumed"]),
+	]

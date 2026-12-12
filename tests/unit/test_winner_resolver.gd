@@ -122,6 +122,28 @@ func test_below_level_ten_uses_normal_tie_break() -> void:
 	assert_false(result["game_result"]["turf_level_10_ai_win_applied"])
 
 
+func test_level_ten_uses_ordinary_ties_for_second_through_fourth_place() -> void:
+	var state: Dictionary = TestGameStateFactory.base_state("turf_placements")
+	state["turf_level"] = 10
+	for player: Dictionary in state["players"]:
+		player["turf_level"] = 10
+		player["vp"] = 10
+	var human: Dictionary = TestPlayers.find(state, GameIds.PLAYER_HUMAN)
+	TestPlayers.find(state, GameIds.PLAYER_AI_1)["nal"] = 30
+	TestPlayers.find(state, GameIds.PLAYER_AI_2)["nal"] = 20
+	TestPlayers.find(state, GameIds.PLAYER_AI_3)["nal"] = 10
+	human["nal"] = 25
+	var second: Dictionary = WinnerResolver.resolve(state)["game_result"]
+	assert_eq(second["placement_ids"], ["ai_1", "player_1", "ai_2", "ai_3"])
+	human["nal"] = 15
+	var third: Dictionary = WinnerResolver.resolve(state)["game_result"]
+	assert_eq(third["placement_ids"], ["ai_1", "ai_2", "player_1", "ai_3"])
+	assert_eq(third["final_scores"][0]["player_id"], GameIds.PLAYER_HUMAN)
+	assert_has(_tie_ids(third), TieBreakIds.TURF_LEVEL_10_AI_PRIORITY)
+	third["placement_ids"] = ["ai_1", "player_1", "ai_2", "ai_3"]
+	assert_false(GameResultValidator.validate(third)["ok"])
+
+
 func _tie_ids(game_result: Dictionary) -> Array:
 	var ids: Array = []
 	for step: Dictionary in game_result["tie_break_steps"]:

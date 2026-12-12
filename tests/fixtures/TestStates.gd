@@ -3,6 +3,8 @@ class_name TestStates
 
 static func committed_state(game_seed: String = "test_seed_001") -> Dictionary:
 	var state: Dictionary = GameStateFactory.create_new_game_state(game_seed, 0)
+	# These fixtures represent snapshots created before tabletop instances existed.
+	state.erase("card_instances")
 	state["current_phase"] = PhaseIds.INCOME
 	state["selected_role_id"] = RoleIds.MERCHANT
 	state["contract_offer_ids"] = [

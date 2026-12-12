@@ -64,6 +64,7 @@ static func resolve_income_and_enter_market(state: Dictionary) -> Dictionary:
 	var log_start: int = state["combat_log"].size()
 	candidate["current_phase"] = PhaseIds.MARKET
 	PhaseStateHelper.apply_market_reset(candidate)
+	FactionMarket.refresh(candidate)
 	for player: Dictionary in candidate["players"]:
 		player["action_done"] = false
 	_append_market_started(candidate)
@@ -81,30 +82,46 @@ static func resolve_income_and_enter_market(state: Dictionary) -> Dictionary:
 static func can_buy_card(
 	state: Dictionary,
 	player_id: String,
-	card_id: String
+	card_id: String,
+	target_instance_id: String = ""
 ) -> Dictionary:
-	return PurchaseValidator.validate_purchase(state, player_id, card_id)
+	if state.has("card_instances"):
+		return PurchaseValidator.validate_purchase(state, player_id, card_id, target_instance_id)
+	if not GameStateValidator.validate_game_state(state)["ok"]:
+		return PurchaseValidator.validate_purchase(state, player_id, card_id, target_instance_id)
+	var working: Dictionary = state.duplicate(true)
+	CardInstances.migrate(working)
+	return PurchaseValidator.validate_purchase(working, player_id, card_id, target_instance_id)
 
 
 static func can_rebuild_district_control(
 	state: Dictionary,
 	player_id: String
 ) -> Dictionary:
-	return PurchaseValidator.validate_rebuild(state, player_id)
+	if state.has("card_instances"):
+		return PurchaseValidator.validate_rebuild(state, player_id)
+	if not GameStateValidator.validate_game_state(state)["ok"]:
+		return PurchaseValidator.validate_rebuild(state, player_id)
+	var working: Dictionary = state.duplicate(true)
+	CardInstances.migrate(working)
+	return PurchaseValidator.validate_rebuild(working, player_id)
 
 
 static func buy_card(
 	state: Dictionary,
 	player_id: String,
-	card_id: String
+	card_id: String,
+	target_instance_id: String = ""
 ) -> Dictionary:
-	var validation: Dictionary = can_buy_card(state, player_id, card_id)
+	var validation: Dictionary = can_buy_card(state, player_id, card_id, target_instance_id)
 	if not validation["ok"]:
 		return _failure(state, validation["error"], player_id, card_id,
 			int(validation["price_result"].get("final_price", 0)))
+	var working: Dictionary = state.duplicate(true)
+	CardInstances.migrate(working)
 	return PurchaseResolver.resolve_purchase(
-		state, player_id, validation["definition"],
-		validation["price_result"]
+		working, player_id, validation["definition"],
+		validation["price_result"], target_instance_id
 	)
 
 
@@ -112,13 +129,13 @@ static func rebuild_district_control(
 	state: Dictionary,
 	player_id: String
 ) -> Dictionary:
-	var validation: Dictionary = PurchaseValidator.validate_rebuild(
-		state, player_id
-	)
+	var validation: Dictionary = can_rebuild_district_control(state, player_id)
 	if not validation["ok"]:
 		return _failure(state, validation["error"], player_id)
+	var working: Dictionary = state.duplicate(true)
+	CardInstances.migrate(working)
 	return PurchaseResolver.resolve_rebuild(
-		state, player_id, validation["price_result"]
+		working, player_id, validation["price_result"]
 	)
 
 

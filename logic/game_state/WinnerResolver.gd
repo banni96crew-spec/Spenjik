@@ -12,7 +12,7 @@ static func resolve(state: Dictionary) -> Dictionary:
 	var validation: Dictionary = GameStateValidator.validate_game_state(state)
 	if not validation["ok"]:
 		return _failure(state, validation["error"])
-	var scores: Array[Dictionary] = _build_scores(state["players"])
+	var scores: Array[Dictionary] = _build_scores(CardInstances.working_copy(state))
 	var candidates: Array = GameIds.PLAYER_IDS.duplicate()
 	var steps: Array = []
 	candidates = _filter_max(
@@ -68,6 +68,7 @@ static func resolve(state: Dictionary) -> Dictionary:
 	var game_result: Dictionary = {
 		"winner_id": winner_id,
 		"final_scores": scores,
+		"placement_ids": PlacementOrder.from_scores(scores, winner_id),
 		"tie_break_used": tie_break_used,
 		"tie_break_steps": steps,
 		"turf_level_10_ai_win_applied": turf_applied,
@@ -96,10 +97,10 @@ static func _tied_players(
 	return tied
 
 
-static func _build_scores(players: Array) -> Array[Dictionary]:
+static func _build_scores(state: Dictionary) -> Array[Dictionary]:
 	var scores: Array[Dictionary] = []
 	for player_id: String in GameIds.PLAYER_IDS:
-		var player: Dictionary = _find_player(players, player_id)
+		var player: Dictionary = _find_player(state["players"], player_id)
 		var status: Dictionary = player["status_buildings"]
 		var status_value: int = (
 			status[GameIds.CARD_STASH] * STATUS_VALUES[GameIds.CARD_STASH]
@@ -112,6 +113,14 @@ static func _build_scores(players: Array) -> Array[Dictionary]:
 			+ status[GameIds.CARD_WORKSHOP]
 			+ status[GameIds.CARD_DISTRICT_CONTROL]
 		)
+		if state.has("card_instances"):
+			status_value = 0
+			status_count = 0
+			for instance: Dictionary in CardInstances.owned(state, player_id):
+				var card: CardDefinition = CardCatalog.get_by_id(instance["card_id"])
+				if card != null and card.type == CardTypes.STATUS:
+					status_value += instance["vp"]
+					status_count += 1
 		scores.append({
 			"player_id": player_id,
 			"vp": player["vp"],

@@ -1,7 +1,6 @@
 class_name GamePhaseController
 
 const STREET_DEAL_ROUNDS: Array[int] = [4, 8, 12]
-
 ## Reports whether exactly one M5-owned phase transition can run.
 static func can_advance_phase(state: Dictionary) -> Dictionary:
 	var validation: Dictionary = _validate_transition_input(state)
@@ -167,11 +166,12 @@ static func enter_game_over_phase(state: Dictionary) -> Dictionary:
 		)
 	):
 		return _failure(state, ValidationErrors.PHASE_NOT_READY)
-	var winner: Dictionary = WinnerResolver.resolve(state)
-	if not winner["ok"]:
-		return _failure(state, winner["error"])
 	var candidate: Dictionary = state.duplicate(true)
 	var log_start: int = candidate["combat_log"].size()
+	ProvocationLogic.clear(candidate)
+	var winner: Dictionary = WinnerResolver.resolve(candidate)
+	if not winner["ok"]:
+		return _failure(state, winner["error"])
 	candidate["current_phase"] = PhaseIds.GAME_OVER
 	candidate["action_order"] = []
 	candidate["active_action_player_id"] = ""
@@ -212,6 +212,8 @@ static func end_action_for_player(state: Dictionary, player_id: String) -> Dicti
 
 
 static func _validate_transition_input(state: Dictionary) -> Dictionary:
+	if not FactionRuntime.pending(state).is_empty():
+		return {"ok": false, "error": ValidationErrors.PHASE_NOT_READY}
 	if state.is_empty():
 		return {"ok": false, "error": ValidationErrors.GAME_NOT_STARTED}
 	if state.get("current_phase") == PhaseIds.SETUP:

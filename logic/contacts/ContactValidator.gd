@@ -7,13 +7,6 @@ const ALLOWED_SOURCES: Array[String] = [
 	STRONG_AI_VICTORY_SOURCE,
 ]
 
-const STATUS_CARD_IDS: Array[String] = [
-	GameIds.CARD_STASH,
-	GameIds.CARD_WORKSHOP,
-	GameIds.CARD_DISTRICT_CONTROL,
-]
-
-
 static func is_valid_contact_id(contact_id: String) -> bool:
 	return ContactIds.ALL.has(contact_id)
 
@@ -135,7 +128,8 @@ static func is_strong_ai_victory_event(event: Dictionary) -> bool:
 	if not bool(event.get("success", false)):
 		return false
 	var destroyed_id: String = str(event.get("destroyed_status_card_id", ""))
-	return STATUS_CARD_IDS.has(destroyed_id)
+	var destroyed: CardDefinition = CardCatalog.get_by_id(destroyed_id)
+	return destroyed != null and destroyed.type == CardTypes.STATUS
 
 
 static func _find_player(state: Dictionary, player_id: String) -> Dictionary:

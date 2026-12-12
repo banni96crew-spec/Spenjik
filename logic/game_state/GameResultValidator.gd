@@ -2,7 +2,7 @@ class_name GameResultValidator
 
 const RESULT_KEYS: Array[String] = [
 	"winner_id", "final_scores", "tie_break_used", "tie_break_steps",
-	"turf_level_10_ai_win_applied",
+	"turf_level_10_ai_win_applied", "placement_ids",
 ]
 const SCORE_KEYS: Array[String] = [
 	"player_id", "vp", "nal", "status_building_vp_value",
@@ -53,6 +53,15 @@ static func validate(value: Dictionary) -> Dictionary:
 					ValidationErrors.INVALID_STATE, "final_score.%s" % key, "range"
 				)
 		score_players[score["player_id"]] = true
+	if (
+		typeof(value["placement_ids"]) != TYPE_ARRAY
+		or value["placement_ids"] != PlacementOrder.from_scores(
+			value["final_scores"], value["winner_id"]
+		)
+	):
+		return StateShapeValidator.fail(
+			ValidationErrors.INVALID_STATE, "game_result.placement_ids", "invalid_order"
+		)
 	for step: Variant in value["tie_break_steps"]:
 		if typeof(step) != TYPE_DICTIONARY:
 			return StateShapeValidator.fail(

@@ -15,7 +15,9 @@ static func get_income_preview(state: Dictionary, player_id: String) -> Dictiona
 			if ContactLogic.has_contact(player, ContactIds.BLACK_CASH)
 			else 5
 		)
+	var faction: Dictionary = FactionIncome.preview(state, player_id)
 	return {
+		"faction_income": faction["wallet_income"], "cup_income": faction["cup_income"],
 		"ok": true,
 		"error": ValidationErrors.OK,
 		"player_id": player_id,
@@ -24,8 +26,8 @@ static func get_income_preview(state: Dictionary, player_id: String) -> Dictiona
 		"laundry_income": laundry_income,
 		"informant_income": informant_income,
 		"brothel_bonus_on_doubles": brothel_bonus,
-		"total_min": 2 + laundry_income + informant_income,
-		"total_max": 12 + laundry_income + informant_income + brothel_bonus,
+		"total_min": 2 + laundry_income + informant_income + faction["wallet_income"],
+		"total_max": 12 + laundry_income + informant_income + brothel_bonus + faction["wallet_income"],
 	}
 
 

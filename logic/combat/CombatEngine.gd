@@ -14,7 +14,25 @@ static func resolve_attack(
 	state: Dictionary,
 	payload: Dictionary
 ) -> Dictionary:
-	var validation: Dictionary = validate_attack(state, payload)
+	if not FactionRuntime.pending(state).is_empty():
+		return _failure(state, ValidationErrors.PHASE_NOT_READY)
+	if payload.get("card_id") == GameIds.CARD_GRAND_HEIST:
+		return GrandHeistLogic.resolve(state, payload)
+	var checked: Dictionary = validate_attack(state, payload)
+	if not checked["ok"]:
+		return _failure(state, checked["error"])
+	var normalized: Dictionary = checked["payload"]
+	var options: Array[Dictionary] = FactionDefense.options(state, normalized)
+	if normalized["target_id"] == GameIds.PLAYER_HUMAN and not options.is_empty():
+		return FactionDecision.open(state, normalized, options)
+	return resolve_immediate(state, normalized)
+
+
+## Resolves an already-declared attack after its optional defense decision.
+static func resolve_immediate(
+	state: Dictionary, payload: Dictionary, choice: Dictionary = {}, consume_cards: bool = true
+) -> Dictionary:
+	var validation: Dictionary = AttackValidator.validate_attack(state, payload, consume_cards)
 	if not validation["ok"]:
 		return _failure(state, validation["error"])
 	var normalized: Dictionary = validation["payload"]
@@ -29,6 +47,18 @@ static func resolve_attack(
 	var defense: Dictionary = DefenseResolver.resolve_defense_preview(
 		candidate, normalized
 	)
+	var reduction: int = 0
+	var defense_bonus: int = 0
+	if not defense["blocked"] and not str(choice.get("instance_id", "")).is_empty():
+		var chosen: Dictionary = FactionDefense.apply(
+			candidate, normalized, choice["instance_id"], str(choice.get("discard_card_id", ""))
+		)
+		if not chosen["ok"]:
+			return _failure(state, chosen["error"])
+		reduction = chosen["reduction"]
+		defense_bonus = chosen["nal_bonus"]
+		if chosen["blocked"]:
+			defense.merge({"blocked": true, "blocker": chosen["blocker"]}, true)
 	var effect: Dictionary = CombatEffectResolver.preview_effect(
 		candidate, normalized, true
 	)
@@ -37,9 +67,19 @@ static func resolve_attack(
 			candidate, normalized, defense
 		)
 	else:
-		effect = CombatEffectResolver.resolve_effect(candidate, normalized)
-	var cards: Array[String] = CombatHandMutator.cards_for_attack(normalized)
+		effect = CombatEffectResolver.resolve_effect(candidate, normalized, reduction)
+		FactionMarket.record_attack(candidate, attacker["id"], effect)
+		FactionCombatRewards.apply(candidate, normalized, effect)
+		if effect["stolen_nal"] > 0 or not effect["destroyed_status_card_id"].is_empty() or not effect["destroyed_engine_card_id"].is_empty():
+			FactionRuntime.ensure(candidate)
+			candidate["faction_effects"]["players"][attacker["id"]]["last_success_round"] = candidate["round"]
+	ProvocationLogic.after_attack(candidate, normalized, defense["blocked"])
+	target["nal"] += defense_bonus
+	var cards: Array[String] = []
+	if consume_cards:
+		cards = CombatHandMutator.cards_for_attack(normalized)
 	CombatHandMutator.consume_cards(attacker, cards)
+	FactionAuthority.refresh(candidate)
 	target["last_attacked_by"] = attacker["id"]
 	var result: Dictionary = _result(
 		candidate, normalized, defense, effect, cards
@@ -81,6 +121,8 @@ static func resolve_attack(
 		CombatLogBuilder.build_attack_log(result)
 	)
 	result["log_entries"] = candidate["combat_log"].slice(log_start)
+	RitualDecision.offer(candidate, normalized, effect, defense["blocked"])
+	HoldingDecision.offer(candidate, normalized, effect, defense["blocked"])
 	var final_validation: Dictionary = GameStateValidator.validate_game_state(
 		candidate
 	)
@@ -95,7 +137,7 @@ static func discard_war_card(
 	player_id: String,
 	card_id: String
 ) -> Dictionary:
-	var validation: Dictionary = _validate_discard(
+	var validation: Dictionary = CombatDiscardValidator.validate(
 		state, player_id, card_id
 	)
 	if not validation["ok"]:
@@ -105,6 +147,7 @@ static func discard_war_card(
 		candidate, player_id
 	)
 	CombatHandMutator.consume_one(player, card_id)
+	FactionAuthority.refresh(candidate)
 	var log_entry: Dictionary = CombatLogBuilder.build_discard_log(
 		candidate, player_id, card_id
 	)
@@ -135,6 +178,8 @@ static func get_combat_preview(
 	state: Dictionary,
 	payload: Dictionary
 ) -> Dictionary:
+	if payload.get("card_id") == GameIds.CARD_GRAND_HEIST and payload.has("targets"):
+		return GrandHeistLogic.preview(state, payload)
 	return CombatPreviewBuilder.build(state, payload)
 
 
@@ -157,32 +202,6 @@ static func get_valid_engine_targets(
 	)
 
 
-static func _validate_discard(
-	state: Dictionary,
-	player_id: String,
-	card_id: String
-) -> Dictionary:
-	if state.get("current_phase") != PhaseIds.ACTION:
-		return {"ok": false, "error": ValidationErrors.INVALID_PHASE}
-	var player: Dictionary = AttackValidator.find_player(state, player_id)
-	if (
-		player.is_empty()
-		or state.get("active_action_player_id") != player_id
-	):
-		return {"ok": false, "error": ValidationErrors.INVALID_TARGET}
-	var definition: CardDefinition = CardCatalog.get_by_id(card_id)
-	if (
-		definition == null
-		or definition.type != CardTypes.WAR
-		or not player["hand"].has(card_id)
-	):
-		return {
-			"ok": false,
-			"error": ValidationErrors.INVALID_ACTION_CARD,
-		}
-	return {"ok": true, "error": ValidationErrors.OK}
-
-
 static func _result(
 	state: Dictionary,
 	payload: Dictionary,
@@ -199,6 +218,7 @@ static func _result(
 		"mode": payload["mode"],
 		"modifiers": payload["modifiers"].duplicate(),
 		"engine_target_card_id": payload["engine_target_card_id"],
+		"target_instance_id": payload.get("target_instance_id", ""),
 		"blocked": defense["blocked"],
 		"blocker": defense["blocker"],
 		"success": not defense["blocked"],
@@ -215,25 +235,4 @@ static func _result(
 
 
 static func _failure(state: Dictionary, error: String) -> Dictionary:
-	return {
-		"ok": false,
-		"error": error,
-		"attacker_id": "",
-		"target_id": "",
-		"card_id": "",
-		"mode": "",
-		"modifiers": [],
-		"engine_target_card_id": "",
-		"blocked": false,
-		"blocker": "",
-		"success": false,
-		"effect_result": {},
-		"cards_consumed": [],
-		"contract_results": [],
-		"contact_results": [],
-		"contract_hook_events": [],
-		"contact_hook_events": [],
-		"resolved_attack_event": {},
-		"log_entries": [],
-		"state": state,
-	}
+	return CombatResult.failure(state, error)

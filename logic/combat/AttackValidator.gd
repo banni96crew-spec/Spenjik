@@ -6,6 +6,9 @@ const PRIMARY_CARDS: Array[String] = [
 	GameIds.CARD_CLEANER,
 	GameIds.CARD_SABOTEUR,
 	GameIds.CARD_FEDERAL_RAID,
+	GameIds.CARD_RAIDER, GameIds.CARD_GARAGE_TALK, GameIds.CARD_FAKE_INVOICE,
+	GameIds.CARD_ACCUSER, GameIds.CARD_EXCOMMUNICATION,
+	GameIds.CARD_GRAND_HEIST,
 ]
 const ENGINE_TARGETS: Array[String] = [
 	GameIds.CARD_INFORMANT,
@@ -21,14 +24,15 @@ static func normalize_payload(payload: Dictionary) -> Dictionary:
 		"attacker_id": payload.get("attacker_id", ""),
 		"target_id": payload.get("target_id", ""),
 		"card_id": payload.get("card_id", ""),
-		"mode": payload.get("mode", ""),
+		"mode": AttackModes.DESTROY_STASH if payload.get("card_id") == GameIds.CARD_EXCOMMUNICATION and str(payload.get("mode", "")).is_empty() else payload.get("mode", ""),
 		"modifiers": payload.get("modifiers", []).duplicate(),
 		"engine_target_card_id": payload.get("engine_target_card_id", ""),
+		"target_instance_id": payload.get("target_instance_id", ""),
 	}
 
 
 ## Validates an attack in the canonical M7 order.
-static func validate_attack(state: Dictionary, payload: Dictionary) -> Dictionary:
+static func validate_attack(state: Dictionary, payload: Dictionary, require_card: bool = true) -> Dictionary:
 	if state.get("current_phase") != PhaseIds.ACTION:
 		return _failure(ValidationErrors.INVALID_PHASE)
 	var shape: Dictionary = validate_payload_shape(payload)
@@ -45,8 +49,10 @@ static func validate_attack(state: Dictionary, payload: Dictionary) -> Dictionar
 		return _failure(ValidationErrors.INVALID_TARGET)
 	if not PRIMARY_CARDS.has(normalized["card_id"]):
 		return _failure(ValidationErrors.INVALID_ACTION_CARD)
+	if normalized["card_id"] == GameIds.CARD_ACCUSER and target["vp"] <= attacker["vp"]:
+		return _failure(ValidationErrors.INVALID_TARGET)
 	var hand: Dictionary = validate_card_in_hand(attacker, normalized["card_id"])
-	if not hand["ok"]:
+	if require_card and not hand["ok"]:
 		return hand
 	var modifiers: Dictionary = validate_modifiers(
 		attacker, target, normalized
@@ -58,6 +64,22 @@ static func validate_attack(state: Dictionary, payload: Dictionary) -> Dictionar
 	)
 	if not mode["ok"]:
 		return mode
+	if not ProvocationLogic.permits(state, normalized):
+		return _failure(ValidationErrors.INVALID_TARGET)
+	if not normalized["target_instance_id"].is_empty() and (
+		not state.has("card_instances") or not InstanceCombat.needs_target(normalized)
+	):
+		return _failure(ValidationErrors.INVALID_TARGET)
+	if state.has("card_instances") and InstanceCombat.needs_target(normalized):
+		var instance_id: String = InstanceCombat.resolve_target(state, normalized)
+		if instance_id.is_empty():
+			return _failure(ValidationErrors.INVALID_TARGET)
+		normalized["target_instance_id"] = instance_id
+		if not ProvocationLogic.permits(state, normalized):
+			return _failure(ValidationErrors.INVALID_TARGET)
+		if normalized["card_id"] == GameIds.CARD_SABOTEUR:
+			normalized["engine_target_card_id"] = CardInstances.find(state, instance_id)["card_id"]
+		return {"ok": true, "error": ValidationErrors.OK, "payload": normalized}
 	var requirement: Dictionary = validate_target_requirement(
 		target, normalized
 	)
@@ -100,6 +122,8 @@ static func validate_payload_shape(payload: Dictionary) -> Dictionary:
 		payload.has("engine_target_card_id")
 		and typeof(payload["engine_target_card_id"]) != TYPE_STRING
 	):
+		return _failure(ValidationErrors.INVALID_TARGET)
+	if payload.has("target_instance_id") and typeof(payload["target_instance_id"]) != TYPE_STRING:
 		return _failure(ValidationErrors.INVALID_TARGET)
 	return {"ok": true, "error": ValidationErrors.OK}
 
@@ -148,8 +172,12 @@ static func validate_mode(card_id: String, mode: String) -> Dictionary:
 		return _failure(ValidationErrors.ATTACK_MODE_REQUIRED)
 	var allowed: Array[String] = []
 	match card_id:
-		GameIds.CARD_THUG, GameIds.CARD_SABOTEUR:
+		GameIds.CARD_THUG, GameIds.CARD_SABOTEUR, GameIds.CARD_RAIDER, GameIds.CARD_GARAGE_TALK, GameIds.CARD_FAKE_INVOICE, GameIds.CARD_ACCUSER:
 			allowed = [""]
+		GameIds.CARD_EXCOMMUNICATION:
+			allowed = [AttackModes.DESTROY_STASH]
+		GameIds.CARD_GRAND_HEIST:
+			allowed = [AttackModes.STEAL_NAL, AttackModes.DESTROY_STASH, AttackModes.DESTROY_WORKSHOP]
 		GameIds.CARD_BRUISER:
 			allowed = [AttackModes.STEAL_NAL, AttackModes.DESTROY_STASH]
 		GameIds.CARD_CLEANER:

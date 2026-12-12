@@ -5,6 +5,7 @@ const ENTRY_KEYS: Array[String] = [
 	"card_id", "summary", "details",
 ]
 const DETAIL_KEYS := {
+	"card_effect_resolved": ["effect_id", "payload"],
 	"match_started": [
 		"game_seed", "turf_level", "selected_role_id", "contract_offer_ids",
 		"selected_contract_id", "ai_profile_ids", "strong_ai_player_id",
@@ -93,8 +94,25 @@ static func validate(entry: Dictionary, expected_index: int) -> Dictionary:
 			ValidationErrors.INVALID_STATE, "combat_log[]", "envelope_contract"
 		)
 	var required: Array[String] = []
+	if entry["event_type"] == LogEventTypes.CARD_EFFECT_RESOLVED and (
+		typeof(entry["details"].get("effect_id")) != TYPE_STRING
+		or str(entry["details"]["effect_id"]).is_empty()
+		or typeof(entry["details"].get("payload")) != TYPE_DICTIONARY
+	):
+		return StateShapeValidator.fail(ValidationErrors.INVALID_STATE, "effect_log", "invalid_payload")
 	for key: Variant in DETAIL_KEYS[entry["event_type"]]:
 		required.append(key)
+	if entry["event_type"] in [LogEventTypes.ATTACK_EXECUTED, LogEventTypes.ATTACK_BLOCKED]:
+		if entry["details"].has("target_instance_id"):
+			if typeof(entry["details"]["target_instance_id"]) != TYPE_STRING:
+				return StateShapeValidator.fail(
+					ValidationErrors.INVALID_STATE, "combat_log[].target_instance_id", "wrong_type"
+				)
+			required.append("target_instance_id")
+	if entry["event_type"] == LogEventTypes.CARD_PURCHASED and entry["details"].has("rebuild"):
+		if typeof(entry["details"]["rebuild"]) != TYPE_BOOL:
+			return StateShapeValidator.fail(ValidationErrors.INVALID_STATE, "combat_log[].rebuild", "wrong_type")
+		required.append("rebuild")
 	return StateShapeValidator.exact_keys(
 		entry["details"], required, "combat_log[].details"
 	)

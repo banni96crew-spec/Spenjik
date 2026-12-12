@@ -33,6 +33,7 @@ func test_normal_board_zone_heights_stay_stable_across_refreshes() -> void:
 		GameIds.PLAYER_HUMAN)
 	human["engine"]["laundries"] = 1
 	human["status_buildings"]["stash"] = 1
+	TestGameStateFactory.refresh_instances(GameStateManager.state)
 	screen.refresh()
 	await _settle_layout()
 	assert_eq(screen.top_opponent_zone.size.y, top_height)

@@ -6,14 +6,25 @@ static func resolve_purchase(
 	state: Dictionary,
 	player_id: String,
 	definition: CardDefinition,
-	price_result: Dictionary
+	price_result: Dictionary,
+	target_instance_id: String = ""
 ) -> Dictionary:
 	var candidate: Dictionary = state.duplicate(true)
 	var log_start: int = candidate["combat_log"].size()
 	var player: Dictionary = _find_player(candidate, player_id)
 	var nal_before: int = player["nal"]
 	player["nal"] -= int(price_result["final_price"])
-	_place_card(player, definition.id)
+	if definition.id == GameIds.CARD_CARTEL and player["defense"]["cartel_state"] == DefenseStates.DEPLETED:
+		var old_cartels: Array[Dictionary] = CardInstances.owned(candidate, player_id, GameIds.CARD_CARTEL)
+		if not old_cartels.is_empty():
+			CardInstances.remove(candidate, old_cartels[0]["instance_id"])
+	if not FactionPurchaseRules.place(candidate, player, definition, target_instance_id):
+		_place_card(player, definition.id)
+		if definition.type in [CardTypes.ENGINE, CardTypes.STATUS, CardTypes.DEFENSE]:
+			CardInstances.add(
+				candidate, player_id, definition.id,
+				int(CardInstances.BASE_VP.get(definition.id, 0))
+			)
 	player["purchased_this_round"].append(definition.id)
 	candidate = RoleLogic.consume_role_flags_after_purchase(
 		candidate, player_id, definition.id, price_result["modifiers"]
@@ -39,6 +50,10 @@ static func resolve_purchase(
 	candidate = turf_result["state"]
 	player = _find_player(candidate, player_id)
 	_consume_non_role_modifiers(player, price_result["modifiers"])
+	FactionCombatRewards.after_purchase(candidate, player_id, price_result["modifiers"])
+	FactionPurchaseRules.apply_purchase_income(
+		candidate, player, definition, price_result["final_price"]
+	)
 	var contract_result: Dictionary = ContractLogic.on_card_purchased(
 		candidate,
 		{
@@ -77,6 +92,7 @@ static func resolve_rebuild(
 	player["status_buildings"]["district_control"] += 1
 	player["status_buildings"]["can_rebuild_district_for_8"] = false
 	player["vp"] += 3
+	CardInstances.add(candidate, player_id, GameIds.CARD_DISTRICT_CONTROL, 3)
 	candidate = RoleLogic.consume_role_flags_after_rebuild(
 		candidate, player_id, price_result["modifiers"]
 	)
@@ -101,6 +117,8 @@ static func resolve_rebuild(
 		"final_price": price,
 		"modifiers": price_result["modifiers"],
 	}, nal_before)
+	if candidate.has("faction_market"):
+		candidate["combat_log"][-1]["details"]["rebuild"] = true
 	return _validated_result(state, candidate, log_start, {
 		"player_id": player_id,
 		"card_id": GameIds.CARD_DISTRICT_CONTROL,
@@ -203,6 +221,7 @@ static func _validated_result(
 	log_start: int,
 	fields: Dictionary
 ) -> Dictionary:
+	FactionAuthority.refresh(candidate)
 	var validation: Dictionary = GameStateValidator.validate_game_state(candidate)
 	if not validation["ok"]:
 		return _failure(original, validation["error"])

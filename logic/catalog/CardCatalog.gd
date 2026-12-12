@@ -70,3 +70,15 @@ static func get_all_ids() -> Array[String]:
 
 static func get_all() -> Array[CardDefinition]:
 	return DEFINITIONS.duplicate()
+
+
+## Returns the unique reward defined for a faction quest, if one exists.
+static func get_quest_reward(faction_id: String, quest_number: int) -> CardDefinition:
+	var reward: CardDefinition = null
+	for definition: CardDefinition in DEFINITIONS:
+		if definition.faction_id != faction_id or definition.quest_number != quest_number:
+			continue
+		if reward != null:
+			return null
+		reward = definition
+	return reward

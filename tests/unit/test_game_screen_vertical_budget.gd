@@ -29,6 +29,7 @@ func test_vertical_budget_phase_matrix_at_1080p() -> void:
 	)
 	human["engine"]["laundries"] = 2
 	human["status_buildings"]["stash"] = 1
+	TestGameStateFactory.refresh_instances(GameStateManager.state)
 	screen.refresh()
 	await _settle_layout()
 	assert_eq(screen.top_opponent_zone.size.y, top_h)
@@ -44,6 +45,7 @@ func test_vertical_budget_phase_matrix_at_1080p() -> void:
 		GameIds.PLAYER_AI_1, GameIds.PLAYER_AI_2, GameIds.PLAYER_AI_3,
 	]:
 		_fill_many_unique_displays(GameStateManager.state, id)
+	TestGameStateFactory.refresh_instances(GameStateManager.state)
 	screen.refresh()
 	await _settle_layout()
 	var ended: Dictionary = GameStateManager.end_action_for_player(

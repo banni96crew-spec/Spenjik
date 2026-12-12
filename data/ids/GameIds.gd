@@ -5,14 +5,14 @@ const PLAYER_AI_1 := "ai_1"
 const PLAYER_AI_2 := "ai_2"
 const PLAYER_AI_3 := "ai_3"
 
-const PLAYER_IDS := [
+const PLAYER_IDS: Array[String] = [
 	PLAYER_HUMAN,
 	PLAYER_AI_1,
 	PLAYER_AI_2,
 	PLAYER_AI_3,
 ]
 
-const AI_PLAYER_IDS := [
+const AI_PLAYER_IDS: Array[String] = [
 	PLAYER_AI_1,
 	PLAYER_AI_2,
 	PLAYER_AI_3,

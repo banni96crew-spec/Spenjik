@@ -1,7 +1,11 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scenes/ui/panels/ActionPanel.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/ui/widgets/DisabledReasonLabel.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/ui/panels/DecisionPanel.tscn" id="3"]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/panels/ProvocationPanel.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/ui/panels/HeistTargetPanel.tscn" id="5"]
 
 [node name="ActionPanel" type="PanelContainer"]
 script = ExtResource("1")
@@ -22,6 +26,9 @@ text = "ACTION"
 horizontal_alignment = 1
 theme_override_colors/font_color = Color(0.78, 0.62, 0.34, 1)
 theme_override_font_sizes/font_size = 22
+
+[node name="DecisionPanel" parent="OuterMargin/Layout" instance=ExtResource("3")]
+unique_name_in_owner = true
 
 [node name="SelectorSection" type="VBoxContainer" parent="OuterMargin/Layout"]
 layout_mode = 2
@@ -79,13 +86,21 @@ theme_override_constants/separation = 8
 [node name="EngineLabel" type="Label" parent="OuterMargin/Layout/SelectorSection/EngineRow"]
 custom_minimum_size = Vector2(112, 0)
 layout_mode = 2
-text = "Engine target"
+text = "Target card"
 theme_override_colors/font_color = Color(0.72, 0.55, 0.32, 1)
 
 [node name="EngineOptions" type="OptionButton" parent="OuterMargin/Layout/SelectorSection/EngineRow"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+
+[node name="HeistTargetPanel" parent="OuterMargin/Layout" instance=ExtResource("5")]
+unique_name_in_owner = true
+visible = false
+
+[node name="ProvocationPanel" parent="OuterMargin/Layout" instance=ExtResource("4")]
+unique_name_in_owner = true
+visible = false
 
 [node name="InsiderCheck" type="CheckBox" parent="OuterMargin/Layout"]
 unique_name_in_owner = true

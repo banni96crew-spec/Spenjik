@@ -34,7 +34,10 @@ func test_combat_uses_m6_protected_nal_api() -> void:
 	var source: String = FileAccess.get_file_as_string(
 		"res://logic/combat/CombatEffectResolver.gd"
 	)
-	assert_true(source.contains("PriceLogic.get_protected_nal("))
+	assert_true(source.contains("FactionAttackEffects.preview("))
+	assert_true(source.contains("FactionAttackEffects.resolve("))
+	var theft_source: String = FileAccess.get_file_as_string("res://logic/combat/FactionAttackEffects.gd")
+	assert_true(theft_source.contains("PriceLogic.get_protected_nal("))
 
 
 func test_combat_files_stay_under_250_lines() -> void:

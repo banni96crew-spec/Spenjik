@@ -5,4 +5,4 @@ const BROTHERS := "brothers"
 const ECONOMISTS := "economists"
 const FANATICS := "fanatics"
 
-const ALL := [RAIDERS, BROTHERS, ECONOMISTS, FANATICS]
+const ALL: Array[String] = [RAIDERS, BROTHERS, ECONOMISTS, FANATICS]

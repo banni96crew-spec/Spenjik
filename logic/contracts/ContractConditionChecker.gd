@@ -1,12 +1,5 @@
 class_name ContractConditionChecker
 
-const STATUS_CARD_IDS: Array[String] = [
-	GameIds.CARD_STASH,
-	GameIds.CARD_WORKSHOP,
-	GameIds.CARD_DISTRICT_CONTROL,
-]
-
-
 static func current_progress(contract_id: String, player: Dictionary) -> int:
 	match contract_id:
 		ContractIds.GRAY_CAPITAL:
@@ -28,7 +21,6 @@ static func purchase_progress(
 		contract["contract_id"] == ContractIds.SILENT_EXPANSION
 		and event.get("player_id") == GameIds.PLAYER_HUMAN
 		and event.get("card_type") == CardTypes.STATUS
-		and STATUS_CARD_IDS.has(event.get("card_id", ""))
 	):
 		return contract["progress"] + 1
 	return -1
@@ -81,17 +73,17 @@ static func _is_counted_status_destruction(event: Dictionary) -> bool:
 		(
 			card_id == GameIds.CARD_BRUISER
 			and mode == AttackModes.DESTROY_STASH
-			and destroyed == GameIds.CARD_STASH
+			and destroyed in InstanceCombat.STASH_IDS
 		)
 		or (
 			card_id == GameIds.CARD_CLEANER
 			and mode == AttackModes.DESTROY_WORKSHOP
-			and destroyed == GameIds.CARD_WORKSHOP
+			and destroyed in InstanceCombat.WORKSHOP_IDS
 		)
 		or (
 			card_id == GameIds.CARD_FEDERAL_RAID
 			and mode == AttackModes.DESTROY_DISTRICT
-			and destroyed == GameIds.CARD_DISTRICT_CONTROL
+			and destroyed in InstanceCombat.DISTRICT_IDS
 		)
 	)
 

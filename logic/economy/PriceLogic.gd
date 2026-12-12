@@ -14,10 +14,14 @@ static func get_card_price(
 	if player.is_empty() or definition == null:
 		return _failure(card_id)
 	var scaled_price: int = _scaled_price(player, definition)
+	if card_id == GameIds.CARD_FUND_SIGN:
+		scaled_price = FactionPurchaseRules.fund_sign_price(state, player_id)
 	var modifiers: Array[Dictionary] = []
 	modifiers.append_array(
 		RoleLogic.get_role_price_modifiers(state, player, definition)
 	)
+	modifiers.append_array(FactionPurchaseRules.price_modifiers(state, player_id, definition))
+	modifiers.append_array(FactionCombatRewards.price_modifiers(state, player_id, definition))
 	modifiers.append_array(_turf_modifiers(state, player, definition))
 	modifiers.append_array(_contact_modifiers(state, player, definition))
 	modifiers.append_array(_temporary_modifiers(player, definition))

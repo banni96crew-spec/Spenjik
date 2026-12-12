@@ -59,6 +59,27 @@ GUT tests
 
 ## 1. Purpose
 
+### Tabletop instance representation
+
+New match snapshots contain `card_instances` with `next_id` and an ordered `items` array. Each item contains `instance_id`, `card_id`, `owner_id`, `vp`, and `attached_to`. IDs follow the match-wide sequence `card_000001`. Removing an item preserves the sequence counter. `vp` records that copy's contribution. A Front Company's `attached_to` identifies one live economic copy owned by the same participant.
+
+Base engine, status, and defense counters agree with the live items. The counters continue to serve income and existing rules. Faction market zones track offers and purchases independently. The previous `faction_market.table` is cleared during migration.
+
+`CardInstances.migrate` converts an old snapshot on a working copy. It preserves wallets, aggregate VP, owners, and purchased offers. Repeating migration on a converted snapshot leaves the items and sequence unchanged. Selectors use isolated converted copies, and failed commands preserve the active snapshot.
+
+### Faction effect runtime
+
+`faction_effects` is initialized on an isolated working snapshot when an effect first needs it. Existing snapshots without it remain valid. Its exact root keys are `players`, `instances`, `pending`, and `provocations`.
+
+- `players` is keyed by the four participant IDs. Each record contains integer `market_ritual_round`, `action_ritual_round`, `last_defended_round`, `last_success_round`, `salvage_round`, `salvage_discount`, `holding_selected_round`, and Dictionary `holding`. Zero means unused. Ritual flags are independent for Market and Action. `holding` is empty or `{card_id, market_round}`. A salvage discount is 0, 2, or 4; its target market and a Holding window may refer to round 16, which never becomes playable.
+- `instances` is keyed by every live instance ID. Its exact record is `{consecrated: bool, cup_nal: int, home_free_used: bool, used_round: int}`. Cup balances are 0–2 and allowed only on Donation Cup. Removed copies lose their effect records. Consecration adds VP to the existing copy's `vp` field; it does not create a separate aggregate score.
+- `pending` is empty or `{kind, player_id, payload, options, ai_turn}`, with optional `sequence` only for a Grand Heist defense. Kinds are `defense`, `ritual`, and `holding`. The human is the decision owner. Defense saves the normalized attack before applying it; ritual and Holding choices save the already-resolved attack's follow-up. Options are revalidated against the snapshot. Declining a follow-up preserves the completed attack.
+- A nonempty `ai_turn` contains `player_id`, `profile_id`, `attack_roll`, `attack_probability`, and `auto_complete`. It preserves the original attack roll and whether the remaining AI phase should continue. While a choice is pending, attacks, discards, Action end, and phase advancement cannot bypass it. A failed response leaves the complete snapshot unchanged.
+- Grand Heist `sequence` contains its two normalized `legs`, current `index` (0 or 1), and `consumed` flag. Both distinct opponents, modes, and concrete destruction targets are declared before either leg. The one played card is consumed on the first resolved leg; later choices resume the saved leg without consuming it again.
+- Each `provocations` entry contains `source_instance_id`, `card_id`, `owner_id`, ordered `marks`, `opponents`, `triggered`, activation `round`, shared remaining `blocks`, and `rewarded`. Removed marks cease to be legal targets. The source copy is discarded on expiration. Turn start/end and terminal transition apply the documented lifetime. The round's `provocation_reward` events enforce the shared owner reward limit.
+
+Faction effect changes and choices use `CARD_EFFECT_RESOLVED` with exact details `{effect_id, payload}`. The log also records declarations, payments, refusals, expiration, and Authority VP adjustments. Campaign projections omit the internal effect runtime and retain neutral references for closed opponent cards.
+
 This file defines the canonical runtime state shape for the game.
 
 The state must be:

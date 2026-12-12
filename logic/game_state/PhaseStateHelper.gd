@@ -40,6 +40,7 @@ static func apply_action_reset(state: Dictionary) -> void:
 		player["action_done"] = false
 	state["action_order"] = GameIds.PLAYER_IDS.duplicate()
 	state["active_action_player_id"] = GameIds.PLAYER_HUMAN
+	ProvocationLogic.turn_started(state, GameIds.PLAYER_HUMAN)
 
 
 static func validate_action_advancement_input(state: Dictionary) -> Dictionary:
@@ -80,6 +81,7 @@ static func consume_active_skips(state: Dictionary) -> void:
 static func consume_skip(state: Dictionary, player_id: String) -> void:
 	var player: Dictionary = find_player(state, player_id)
 	if player["skip_next_action"]:
+		ProvocationLogic.turn_ended(state, player_id)
 		player["skip_next_action"] = false
 		player["action_done"] = true
 		PhaseLogBuilder.append_action_skipped(state, player_id)
@@ -91,6 +93,7 @@ static func set_next_active(state: Dictionary, start_index: int) -> void:
 		var player_id: String = state["action_order"][index]
 		if not find_player(state, player_id)["action_done"]:
 			state["active_action_player_id"] = player_id
+			ProvocationLogic.turn_started(state, player_id)
 			return
 
 

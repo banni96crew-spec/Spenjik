@@ -1,5 +1,4 @@
 class_name IncomeLogic
-
 static func get_base_starting_resources() -> Dictionary:
 	return {"nal": 5, "vp": 0}
 
@@ -8,7 +7,7 @@ static func resolve_player(state: Dictionary, player_id: String) -> Dictionary:
 	var validation: Dictionary = _validate_income_state(state, player_id)
 	if not validation["ok"]:
 		return _failure(state, validation["error"])
-	var candidate: Dictionary = state.duplicate(true)
+	var candidate: Dictionary = FactionIncome.working_state(state, player_id)
 	var player: Dictionary = _find_player(candidate, player_id)
 	var dice: Dictionary = SeededRandom.roll_d6_pair(
 		candidate["random"],
@@ -35,6 +34,7 @@ static func resolve_player(state: Dictionary, player_id: String) -> Dictionary:
 		return _failure(state, debt_result["error"])
 	candidate = debt_result["state"]
 	player = _find_player(candidate, player_id)
+	FactionAuthority.refresh(candidate)
 	var contract_result: Dictionary = ContractLogic.on_income_resolved(
 		candidate,
 		{
@@ -143,6 +143,7 @@ static func _resolve_cops_upkeep(
 		_append_cops_paid(state, player, result, nal_before)
 	else:
 		defense["cops_active"] = false
+		CardInstances.remove_first(state, player["id"], GameIds.CARD_COPS)
 		result["deactivated"] = true
 		_append_cops_deactivated(state, player, result)
 	return result

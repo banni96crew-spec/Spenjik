@@ -30,6 +30,8 @@ static func complete_human_action(state: Dictionary) -> Dictionary:
 	var ai: Dictionary = run_all_actions(first_ai["state"])
 	if not ai["ok"]:
 		return _failure(state, ai["error"])
+	if not FactionRuntime.pending(ai["state"]).is_empty():
+		return _combined_result(human, first_ai, ai)
 	var advanced: Dictionary = GamePhaseController.advance_phase(ai["state"])
 	if not advanced["ok"]:
 		return _failure(state, advanced["error"])
@@ -122,6 +124,12 @@ static func run_all_actions(state: Dictionary) -> Dictionary:
 		working = advanced["state"]
 		results.append(advanced.duplicate(true))
 		log_entries.append_array(advanced["log_entries"])
+		if not FactionRuntime.pending(working).is_empty():
+			FactionRuntime.pending(working)["ai_turn"]["auto_complete"] = true
+			return {
+				"ok": true, "error": ValidationErrors.OK, "results": results,
+				"state": working, "log_entries": log_entries, "pending": true,
+			}
 	return {
 		"ok": true, "error": ValidationErrors.OK,
 		"results": results, "state": working, "log_entries": log_entries,
@@ -132,6 +140,8 @@ static func _advance_if_needed(
 	original: Dictionary,
 	result: Dictionary
 ) -> Dictionary:
+	if not FactionRuntime.pending(result["state"]).is_empty():
+		return result
 	if result["state"]["active_action_player_id"].is_empty():
 		return result
 	var advanced: Dictionary = GamePhaseController.advance_action_player(
@@ -187,3 +197,28 @@ static func _combined_result(
 		)
 		result["state"] = step["state"]
 	return result
+
+
+static func advance_result(result: Dictionary) -> Dictionary:
+	var advanced: Dictionary = GamePhaseController.advance_action_player(result["state"])
+	if not advanced["ok"]:
+		return advanced
+	return _merge_step_result(result, advanced)
+
+
+static func resume_waiting_action(state: Dictionary, turn: Dictionary) -> Dictionary:
+	var resumed: Dictionary = AIWaitingTurn.resume(state, turn)
+	if not resumed["ok"] or not FactionRuntime.pending(resumed["state"]).is_empty():
+		return resumed
+	var working: Dictionary = resumed["state"]
+	if not str(working["active_action_player_id"]).is_empty():
+		var advanced: Dictionary = GamePhaseController.advance_action_player(working)
+		if not advanced["ok"]:
+			return advanced
+		working = advanced["state"]
+	if turn["auto_complete"]:
+		var remaining: Dictionary = AIPhaseCoordinator.run_all_actions(working)
+		if not remaining["ok"] or not FactionRuntime.pending(remaining["state"]).is_empty():
+			return remaining
+		return GamePhaseController.advance_phase(remaining["state"])
+	return {"ok": true, "error": ValidationErrors.OK, "state": working, "log_entries": []}

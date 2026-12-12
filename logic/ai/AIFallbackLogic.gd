@@ -27,8 +27,10 @@ static func _buy_cheapest_valid(
 	var cheapest_price: int = -1
 	var cheapest_ids: Array[String] = []
 	var prices: Dictionary = {}
-	for card_id: String in state["market"].get("all_available_card_ids", []):
-		if not MarketLogic.can_buy_card(state, player_id, card_id)["ok"]:
+	for card_id: String in FactionMarket.offered_ids(state, player_id):
+		if not MarketLogic.can_buy_card(
+			state, player_id, card_id, CardInstances.purchase_target(state, player_id, card_id)
+		)["ok"]:
 			continue
 		var final_price: int = int(
 			PriceLogic.get_card_price(state, player_id, card_id).get("final_price", 0)
@@ -50,7 +52,9 @@ static func _buy_cheapest_valid(
 		return _no_market_purchase(state)
 	var working: Dictionary = _with_random(state, pick["random"])
 	var chosen_id: String = str(pick["selected"])
-	var bought: Dictionary = MarketLogic.buy_card(working, player_id, chosen_id)
+	var bought: Dictionary = MarketLogic.buy_card(
+		working, player_id, chosen_id, CardInstances.purchase_target(working, player_id, chosen_id)
+	)
 	if not bought["ok"]:
 		return _no_market_purchase(state)
 	return {

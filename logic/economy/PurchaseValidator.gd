@@ -5,31 +5,52 @@ class_name PurchaseValidator
 static func validate_purchase(
 	state: Dictionary,
 	player_id: String,
-	card_id: String
+	card_id: String,
+	target_instance_id: String = "",
+	require_offer: bool = true,
+	discount: int = 0,
+	waive_cost: bool = false
 ) -> Dictionary:
 	var common: Dictionary = _validate_common(state, player_id)
 	if not common["ok"]:
 		return common
 	if not GameIds.CARD_IDS.has(card_id):
 		return _failure(ValidationErrors.INVALID_CARD_ID)
-	if not state["market"]["all_available_card_ids"].has(card_id):
+	if not FactionMarket.can_access(state, player_id, card_id):
+		return _failure(ValidationErrors.CARD_NOT_AVAILABLE_IN_MARKET)
+	var definition: CardDefinition = CardCatalog.get_by_id(card_id)
+	if FactionPurchaseRules.match_limit_reached(state, player_id, definition):
+		return _failure(ValidationErrors.CARD_LIMIT_REACHED)
+	if require_offer and not FactionMarket.offered_ids(state, player_id).has(card_id):
 		return _failure(ValidationErrors.CARD_NOT_AVAILABLE_IN_MARKET)
 	var player: Dictionary = common["player"]
 	var price: Dictionary = PriceLogic.get_card_price(state, player_id, card_id)
 	if not price["ok"]:
 		return _failure(price["error"])
+	if discount > 0:
+		price["modifiers"].append({
+			"id": GameIds.CARD_SHELL_HOLDING, "source": "faction",
+			"delta": -discount, "consume_on_success": false,
+		})
+		price["final_price"] = maxi(1, int(price["final_price"]) - discount)
+	if waive_cost:
+		price["final_price"] = 0
 	if player["nal"] < price["final_price"]:
 		return _failure(ValidationErrors.NOT_ENOUGH_NAL, price)
 	if player["purchased_this_round"].has(card_id):
 		return _failure(
 			ValidationErrors.CARD_ALREADY_PURCHASED_THIS_ROUND, price
 		)
-	var requirement_error: String = _requirement_error(state, player, card_id)
+	var requirement_error: String = FactionPurchaseRules.requirement_error(
+		state, player, definition, target_instance_id
+	)
+	if requirement_error.is_empty():
+		requirement_error = _requirement_error(state, player, card_id)
 	if not requirement_error.is_empty():
 		return _failure(requirement_error, price)
 	return {
 		"ok": true, "error": ValidationErrors.OK,
-		"player": player, "definition": CardCatalog.get_by_id(card_id),
+		"player": player, "definition": definition,
 		"price_result": price,
 	}
 
@@ -47,7 +68,7 @@ static func validate_rebuild(
 	var price: Dictionary = PriceLogic.get_rebuild_price(state, player_id)
 	if not buildings["can_rebuild_district_for_8"]:
 		return _failure(ValidationErrors.REQUIREMENT_NOT_MET, price)
-	if buildings["district_control"] >= buildings["workshop"]:
+	if buildings["district_control"] >= FactionPurchaseRules.workshop_count(state, player):
 		return _failure(ValidationErrors.REQUIREMENT_NOT_MET, price)
 	if player["nal"] < price["final_rebuild_price"]:
 		return _failure(ValidationErrors.NOT_ENOUGH_NAL, price)
@@ -90,7 +111,7 @@ static func _requirement_error(
 			):
 				return ValidationErrors.REQUIREMENT_NOT_MET
 		GameIds.CARD_DISTRICT_CONTROL:
-			if status["district_control"] >= status["workshop"]:
+			if status["district_control"] >= FactionPurchaseRules.workshop_count(state, player):
 				return ValidationErrors.REQUIREMENT_NOT_MET
 		GameIds.CARD_BROTHEL:
 			if engine["brothel"]:

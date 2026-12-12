@@ -82,7 +82,7 @@ static func choose_attack_option(
 
 ## Converts a chosen option into a canonical CombatEngine attack payload.
 static func build_payload_from_option(option: Dictionary) -> Dictionary:
-	return {
+	var payload := {
 		"attacker_id": option["attacker_id"],
 		"target_id": option["target_id"],
 		"card_id": option["card_id"],
@@ -90,6 +90,9 @@ static func build_payload_from_option(option: Dictionary) -> Dictionary:
 		"modifiers": option["modifiers"].duplicate(),
 		"engine_target_card_id": option["engine_target_card_id"],
 	}
+	if not str(option.get("target_instance_id", "")).is_empty():
+		payload["target_instance_id"] = option["target_instance_id"]
+	return payload
 
 
 static func _card_target_payloads(
@@ -110,8 +113,10 @@ static func _card_target_payloads(
 				state, attacker, target_id, card_id, AttackModes.DESTROY_WORKSHOP
 			)
 		GameIds.CARD_FEDERAL_RAID:
-			return [_payload(attacker["id"], target_id, card_id,
-				AttackModes.DESTROY_DISTRICT, [], "")]
+			var raid: Dictionary = _payload(attacker["id"], target_id, card_id,
+				AttackModes.DESTROY_DISTRICT, [], "")
+			AIInstanceTargets.add_first(state, raid)
+			return [raid]
 		GameIds.CARD_SABOTEUR:
 			return _saboteur_payloads(state, attacker, target_id)
 	return []
@@ -156,6 +161,7 @@ static func _destructive_payloads(
 	var destroy: Dictionary = _payload(
 		attacker["id"], target_id, card_id, destroy_mode, [], ""
 	)
+	AIInstanceTargets.add_first(state, destroy)
 	if CombatEngine.validate_attack(state, destroy)["ok"]:
 		results.append(destroy)
 		var preview: Dictionary = CombatEngine.get_combat_preview(state, destroy)
@@ -174,6 +180,11 @@ static func _saboteur_payloads(
 	attacker: Dictionary,
 	target_id: String
 ) -> Array[Dictionary]:
+	if state.has("card_instances"):
+		var candidate: Dictionary = _payload(
+			attacker["id"], target_id, GameIds.CARD_SABOTEUR, "", [], ""
+		)
+		return AIInstanceTargets.saboteur(state, candidate, SABOTEUR_PRIORITY)
 	for engine_id: String in SABOTEUR_PRIORITY:
 		var payload: Dictionary = _payload(
 			attacker["id"], target_id, GameIds.CARD_SABOTEUR, "", [], engine_id
@@ -195,7 +206,7 @@ static func _make_option(
 	var target_score: float = float(
 		AITargetLogic.score_target(state, player_id, target_id, profile)["score"]
 	)
-	return {
+	var option := {
 		"attacker_id": payload["attacker_id"],
 		"target_id": payload["target_id"],
 		"card_id": payload["card_id"],
@@ -207,6 +218,9 @@ static func _make_option(
 		"blocked": blocked,
 		"final_score": float(card_preference) + target_score,
 	}
+	if payload.has("target_instance_id"):
+		option["target_instance_id"] = payload["target_instance_id"]
+	return option
 
 
 static func _payload(

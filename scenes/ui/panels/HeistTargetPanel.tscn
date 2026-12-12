@@ -1,0 +1,22 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/panels/HeistTargetPanel.gd" id="1"]
+
+[node name="HeistTargetPanel" type="VBoxContainer"]
+script = ExtResource("1")
+
+[node name="Row" type="HBoxContainer" parent="."]
+
+[node name="HeistTarget" type="OptionButton" parent="Row"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+
+[node name="HeistMode" type="OptionButton" parent="Row"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+
+[node name="BuildingRow" type="HBoxContainer" parent="."]
+
+[node name="HeistBuilding" type="OptionButton" parent="BuildingRow"]
+unique_name_in_owner = true
+size_flags_horizontal = 3

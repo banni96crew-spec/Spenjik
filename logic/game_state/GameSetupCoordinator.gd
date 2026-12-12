@@ -2,12 +2,14 @@ class_name GameSetupCoordinator
 
 
 ## Builds one complete committed setup candidate in the canonical random order.
-static func start(config: Dictionary) -> Dictionary:
+static func start(config: Dictionary, campaign_context: Dictionary = {}) -> Dictionary:
 	var checked: Dictionary = _validate_config(config, true)
 	if not checked["ok"]:
 		return _failure(config, checked["error"])
+	if not campaign_context.is_empty() and not CampaignMatchContext.is_valid(campaign_context):
+		return _failure(config, ValidationErrors.INVALID_STATE)
 	var state: Dictionary = GameStateFactory.create_new_game_state(
-		config["game_seed"], config["turf_level"]
+		config["game_seed"], config["turf_level"], campaign_context
 	)
 	var role: Dictionary = RoleLogic.apply_role_setup(
 		state, config["selected_role_id"]

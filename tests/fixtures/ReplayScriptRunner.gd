@@ -94,7 +94,7 @@ static func _dispatch(seed_value: String, command: Dictionary) -> Dictionary:
 			if not _has_keys(payload, ["player_id", "card_id"]):
 				return _command_failure(ERROR_INVALID_SCRIPT)
 			return GameStateManager.buy_card(
-				payload["player_id"], payload["card_id"]
+				payload["player_id"], payload["card_id"], payload.get("target_instance_id", "")
 			)
 		"end_action_for_player":
 			if not _has_keys(payload, ["player_id"]):
@@ -102,6 +102,16 @@ static func _dispatch(seed_value: String, command: Dictionary) -> Dictionary:
 			return GameStateManager.end_action_for_player(payload["player_id"])
 		"run_all_ai_actions":
 			return GameStateManager.run_all_ai_actions()
+		"perform_ritual":
+			return GameStateManager.perform_ritual(payload.get("player_id", ""), payload.get("instance_id", ""))
+		"resolve_pending_decision":
+			return GameStateManager.resolve_pending_decision(payload.get("player_id", ""), payload.get("instance_id", ""), payload.get("discard_card_id", ""))
+		"activate_exchange":
+			return GameStateManager.activate_exchange(payload.get("player_id", ""), payload.get("instance_id", ""), payload.get("card_ids", []), payload.get("bindings", {}))
+		"buy_holding_copy":
+			return GameStateManager.buy_holding_copy(payload.get("player_id", ""), payload.get("target_instance_id", ""))
+		"activate_provocation":
+			return GameStateManager.activate_provocation(payload.get("player_id", ""), payload.get("instance_id", ""), payload.get("marks", []), payload.get("opponent_id", ""))
 		"execute_attack":
 			if payload.is_empty():
 				return _command_failure(ERROR_INVALID_SCRIPT)

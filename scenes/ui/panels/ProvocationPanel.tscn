@@ -1,0 +1,31 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/panels/ProvocationPanel.gd" id="1"]
+
+[node name="ProvocationPanel" type="VBoxContainer"]
+script = ExtResource("1")
+
+[node name="ProvocationSource" type="OptionButton" parent="."]
+unique_name_in_owner = true
+
+[node name="Marks" type="HBoxContainer" parent="."]
+
+[node name="FirstMark" type="OptionButton" parent="Marks"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+clip_text = true
+
+[node name="SecondMark" type="OptionButton" parent="Marks"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+clip_text = true
+
+[node name="Actions" type="HBoxContainer" parent="."]
+
+[node name="ProvocationOpponent" type="OptionButton" parent="Actions"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+
+[node name="ProvokeButton" type="Button" parent="Actions"]
+unique_name_in_owner = true
+text = "ACTIVATE PROVOCATION"

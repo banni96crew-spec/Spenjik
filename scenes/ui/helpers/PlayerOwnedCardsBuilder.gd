@@ -35,6 +35,8 @@ static func build_owned_displays(
 	_append_hand_cards(
 		displays, player.get("hand", []), card_definitions
 	)
+	for card_id: String in player.get("faction_cards", []):
+		_append_display(displays, card_id, card_definitions)
 	return displays
 
 

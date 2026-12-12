@@ -15,8 +15,11 @@ static func resolve_defense_preview(
 		"side_effects": [],
 		"description": "",
 	}
-	if (
-		payload["card_id"] == GameIds.CARD_THUG
+	var provocation: Dictionary = ProvocationLogic.blocker(state, payload)
+	if not provocation.is_empty():
+		result.merge({"blocked": true, "blocker": provocation["card_id"], "description": "provocation_block", "side_effects": ["provocation_block"]}, true)
+	elif (
+		payload["card_id"] in [GameIds.CARD_THUG, GameIds.CARD_RAIDER]
 		and target["defense"]["cops_active"]
 		and not payload["modifiers"].has(GameIds.CARD_INSIDER)
 	):
@@ -33,7 +36,7 @@ static func resolve_defense_preview(
 		result["blocked"] = true
 		result["blocker"] = GameIds.CARD_CARTEL
 		result["description"] = "cartel_blocks_status_destruction"
-		if payload["card_id"] == GameIds.CARD_CLEANER:
+		if payload["mode"] == AttackModes.DESTROY_WORKSHOP:
 			result["side_effects"] = ["deplete_cartel"]
 	elif (
 		payload["card_id"] == GameIds.CARD_SABOTEUR
@@ -43,6 +46,11 @@ static func resolve_defense_preview(
 		result["blocker"] = GameIds.CARD_JUDGE
 		result["description"] = "judge_blocks_saboteur"
 		result["side_effects"] = ["remove_judge"]
+	elif not InstanceCombat.protecting_firm(state, payload).is_empty():
+		result["blocked"] = true
+		result["blocker"] = GameIds.CARD_FRONT_COMPANY
+		result["description"] = "front_company_blocks_saboteur"
+		result["side_effects"] = ["remove_front_company"]
 	return result
 
 
@@ -56,8 +64,22 @@ static func apply_block_side_effects(
 		state, payload["target_id"]
 	)
 	for side_effect: String in defense_result["side_effects"]:
-		if side_effect == "deplete_cartel":
+		if side_effect == "provocation_block":
+			ProvocationLogic.blocker(state, payload)["blocks"] -= 1
+		elif side_effect == "deplete_cartel":
 			target["defense"]["cartel_state"] = DefenseStates.DEPLETED
 		elif side_effect == "remove_judge":
 			target["defense"]["judge_state"] = DefenseStates.NONE
+			var judges: Array[Dictionary] = CardInstances.owned(state, target["id"], GameIds.CARD_JUDGE)
+			if not judges.is_empty():
+				CardInstances.remove(state, judges[0]["instance_id"])
+		elif side_effect == "remove_front_company":
+			var firm: Dictionary = InstanceCombat.protecting_firm(state, payload)
+			if not firm.is_empty():
+				CardInstances.remove(state, firm["instance_id"])
+	if payload["mode"] in [
+		AttackModes.DESTROY_STASH, AttackModes.DESTROY_WORKSHOP, AttackModes.DESTROY_DISTRICT,
+	]:
+		FactionRuntime.ensure(state)
+		state["faction_effects"]["players"][target["id"]]["last_defended_round"] = state["round"]
 	return state

@@ -2,7 +2,9 @@ class_name GameStateFactory
 
 
 ## Creates the complete setup-working snapshot without resolving setup gameplay.
-static func create_new_game_state(game_seed: String, turf_level: int) -> Dictionary:
+static func create_new_game_state(
+	game_seed: String, turf_level: int, campaign_context: Dictionary = {}
+) -> Dictionary:
 	var players: Array[Dictionary] = []
 	for player_id: String in GameIds.PLAYER_IDS:
 		players.append(create_player_state(
@@ -10,7 +12,7 @@ static func create_new_game_state(game_seed: String, turf_level: int) -> Diction
 			GameIds.AI_PLAYER_IDS.has(player_id),
 			turf_level
 		))
-	return {
+	var state := {
 		"round": 1,
 		"current_phase": PhaseIds.SETUP,
 		"players": players,
@@ -34,6 +36,12 @@ static func create_new_game_state(game_seed: String, turf_level: int) -> Diction
 			"last_validation_error": "",
 		},
 	}
+
+	if not campaign_context.is_empty():
+		state["campaign_context"] = campaign_context.duplicate(true)
+		state["faction_market"] = FactionMarket.create(campaign_context)
+	CardInstances.migrate(state)
+	return state
 
 
 ## Creates one complete PlayerState with independent nested collections.

@@ -1,0 +1,28 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/panels/SpecialMarketPanel.gd" id="1"]
+
+[node name="SpecialMarketPanel" type="VBoxContainer"]
+visible = false
+script = ExtResource("1")
+
+[node name="HoldingBuy" type="Button" parent="."]
+unique_name_in_owner = true
+text = "BUY BACK CARD"
+
+[node name="ExchangeFirst" type="OptionButton" parent="."]
+unique_name_in_owner = true
+
+[node name="ExchangeSecond" type="OptionButton" parent="."]
+unique_name_in_owner = true
+
+[node name="ExchangeBinding" type="OptionButton" parent="."]
+unique_name_in_owner = true
+
+[node name="ExchangeReason" type="Label" parent="."]
+unique_name_in_owner = true
+autowrap_mode = 2
+
+[node name="ExchangeActivate" type="Button" parent="."]
+unique_name_in_owner = true
+text = "EXCHANGE FOR PAIR"

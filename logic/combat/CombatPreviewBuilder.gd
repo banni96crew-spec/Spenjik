@@ -1,8 +1,8 @@
 class_name CombatPreviewBuilder
 
 
-static func build(state: Dictionary, payload: Dictionary) -> Dictionary:
-	var validation: Dictionary = AttackValidator.validate_attack(state, payload)
+static func build(state: Dictionary, payload: Dictionary, require_card: bool = true) -> Dictionary:
+	var validation: Dictionary = AttackValidator.validate_attack(state, payload, require_card)
 	if not validation["ok"]:
 		return _failure(validation["error"])
 	var normalized: Dictionary = validation["payload"]
@@ -12,6 +12,7 @@ static func build(state: Dictionary, payload: Dictionary) -> Dictionary:
 	var effect: Dictionary = CombatEffectResolver.preview_effect(
 		state, normalized, defense["blocked"]
 	)
+	effect["nal_gain"] += FactionCombatRewards.preview_bonus(state, normalized, effect)
 	var cards: Array[String] = CombatHandMutator.cards_for_attack(normalized)
 	return {
 		"ok": true,

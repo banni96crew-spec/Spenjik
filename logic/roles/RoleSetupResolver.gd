@@ -20,6 +20,7 @@ static func apply(state: Dictionary, selected_role_id: String) -> Dictionary:
 	if selected_role_id == RoleIds.ENFORCER:
 		human["defense"]["cops_active"] = true
 		human["defense"]["cops_timer"] = 0
+		CardInstances.add(candidate, human["id"], GameIds.CARD_COPS)
 	candidate["selected_role_id"] = selected_role_id
 	var validation: Dictionary = GameStateValidator.validate_setup_working_state(
 		candidate

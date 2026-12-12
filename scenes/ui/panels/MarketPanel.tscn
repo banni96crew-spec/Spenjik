@@ -1,7 +1,9 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scenes/ui/panels/MarketPanel.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/ui/widgets/DisabledReasonLabel.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/ui/panels/RitualPanel.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/ui/panels/SpecialMarketPanel.tscn" id="4"]
 
 [node name="MarketPanel" type="PanelContainer"]
 script = ExtResource("1")
@@ -30,6 +32,25 @@ autowrap_mode = 2
 theme_override_font_sizes/font_size = 13
 
 [node name="ReasonLabel" parent="Layout" instance=ExtResource("2")]
+unique_name_in_owner = true
+
+[node name="CompanyTarget" type="OptionButton" parent="Layout"]
+unique_name_in_owner = true
+visible = false
+
+[node name="FactionControls" type="ScrollContainer" parent="Layout"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 96)
+horizontal_scroll_mode = 0
+
+[node name="Effects" type="VBoxContainer" parent="Layout/FactionControls"]
+size_flags_horizontal = 3
+
+[node name="RitualPanel" parent="Layout/FactionControls/Effects" instance=ExtResource("3")]
+unique_name_in_owner = true
+
+[node name="SpecialMarketPanel" parent="Layout/FactionControls/Effects" instance=ExtResource("4")]
 unique_name_in_owner = true
 
 [node name="Actions" type="HBoxContainer" parent="Layout"]

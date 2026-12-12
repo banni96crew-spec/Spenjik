@@ -123,7 +123,7 @@ func test_supporting_constant_groups_are_complete_and_unique() -> void:
 	assert_eq(RewardTypes.ALL.size(), 7)
 	assert_eq(EffectTypes.ALL.size(), 15)
 	assert_eq(ModifierTypes.ALL.size(), 6)
-	assert_eq(LogEventTypes.ALL.size(), 29)
+	assert_eq(LogEventTypes.ALL.size(), 30)
 	assert_eq(TieBreakIds.ALL.size(), 6)
 	for values: Array in [
 		DefenseStates.ALL_CARTEL,

@@ -15,7 +15,7 @@ static func run_purchase_loop(
 	var purchases: Array[Dictionary] = []
 	var log_entries: Array = []
 	var fallback_used: String = ""
-	var guard: int = int(working["market"]["all_available_card_ids"].size()) + 1
+	var guard: int = FactionMarket.offered_ids(working, player_id).size() + 1
 	for _iteration: int in guard:
 		var built: Dictionary = build_purchase_candidates(working, player_id, profile)
 		var candidates: Array[Dictionary] = built["candidates"]
@@ -25,7 +25,8 @@ static func run_purchase_loop(
 				break
 			var trial: Dictionary = _with_random(working, choice["random"])
 			var bought: Dictionary = MarketLogic.buy_card(
-				trial, player_id, choice["candidate"]["card_id"]
+				trial, player_id, choice["candidate"]["card_id"],
+				CardInstances.purchase_target(trial, player_id, choice["candidate"]["card_id"])
 			)
 			if not bought["ok"]:
 				return {
@@ -70,8 +71,10 @@ static func build_purchase_candidates(
 	var player: Dictionary = _find_player(state, player_id)
 	if player.is_empty():
 		return {"ok": true, "candidates": candidates}
-	for card_id: String in state["market"].get("all_available_card_ids", []):
-		if not MarketLogic.can_buy_card(state, player_id, card_id)["ok"]:
+	for card_id: String in FactionMarket.offered_ids(state, player_id):
+		if not MarketLogic.can_buy_card(
+			state, player_id, card_id, CardInstances.purchase_target(state, player_id, card_id)
+		)["ok"]:
 			continue
 		var candidate: Dictionary = score_purchase_candidate(
 			state, player, card_id, profile

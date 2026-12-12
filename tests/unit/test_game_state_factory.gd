@@ -5,6 +5,7 @@ const ROOT_KEYS: Array[String] = [
 	"selected_role_id", "selected_contract_id", "contract_offer_ids", "market",
 	"street_deals", "contacts", "ai_bosses", "action_order",
 	"active_action_player_id", "combat_log", "winner_id", "game_result", "debug",
+	"card_instances",
 ]
 const PLAYER_KEYS: Array[String] = [
 	"id", "is_ai", "nal", "vp", "turf_level", "engine", "status_buildings",
@@ -23,6 +24,7 @@ func test_new_game_factory_creates_complete_setup_working_shape() -> void:
 	assert_eq(state["debug"]["schema_version"], "1.0.0")
 	assert_eq(state["players"].size(), 4)
 	assert_eq(state["ai_bosses"], [])
+	assert_eq(state["card_instances"], {"next_id": 1, "items": []})
 	assert_eq(state["contacts"], {"pending_offer": {}})
 	assert_true(GameStateValidator.validate_setup_working_state(state)["ok"])
 

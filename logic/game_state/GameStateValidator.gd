@@ -78,7 +78,20 @@ static func validate_combat_log_entry(
 
 
 static func _validate_root(state: Dictionary, committed: bool) -> Dictionary:
-	var shape: Dictionary = StateShapeValidator.exact_keys(state, ROOT_KEYS, "state")
+	var keys: Array[String] = ROOT_KEYS
+	if state.has("campaign_context") or state.has("card_instances") or state.has("faction_effects"):
+		keys = ROOT_KEYS.duplicate()
+	if state.has("faction_effects"):
+		keys.append("faction_effects")
+	if state.has("card_instances"):
+		keys.append("card_instances")
+	if state.has("campaign_context"):
+		keys.append_array(["campaign_context", "faction_market"])
+		if not CampaignMatchContext.is_valid(state["campaign_context"]):
+			return StateShapeValidator.fail(
+				ValidationErrors.INVALID_STATE, "state.campaign_context", "invalid_context"
+			)
+	var shape: Dictionary = StateShapeValidator.exact_keys(state, keys, "state")
 	if not shape["ok"]:
 		return shape
 	if not StateShapeValidator.is_json_compatible(state):
@@ -101,6 +114,14 @@ static func _validate_root(state: Dictionary, committed: bool) -> Dictionary:
 		return StateShapeValidator.fail(
 			ValidationErrors.INVALID_PHASE, "state.current_phase", "working_not_setup"
 		)
+	if state.has("faction_market") and not FactionMarket.is_valid(state):
+		return StateShapeValidator.fail(
+			ValidationErrors.INVALID_STATE, "state.faction_market", "invalid_personal_market"
+		)
+	if state.has("card_instances") and not CardInstances.is_valid(state):
+		return StateShapeValidator.fail(
+			ValidationErrors.INVALID_STATE, "state.card_instances", "invalid_instances"
+		)
 	var simple: Dictionary = GameStateRootValidator.validate_simple_fields(
 		state, committed
 	)
@@ -109,6 +130,14 @@ static func _validate_root(state: Dictionary, committed: bool) -> Dictionary:
 	var players: Dictionary = GameStateRootValidator.validate_players(state, committed)
 	if not players["ok"]:
 		return players
+	if state.has("faction_effects") and not FactionRuntime.is_valid(state):
+		return StateShapeValidator.fail(
+			ValidationErrors.INVALID_STATE, "state.faction_effects", "invalid_effects"
+		)
+	if state.has("card_instances") and not CardInstanceIntegrity.is_consistent(state):
+		return StateShapeValidator.fail(
+			ValidationErrors.INVALID_STATE, "state.card_instances", "counter_mismatch"
+		)
 	for key: String in ["random", "street_deals", "contacts"]:
 		if typeof(state[key]) != TYPE_DICTIONARY:
 			return StateShapeValidator.fail(

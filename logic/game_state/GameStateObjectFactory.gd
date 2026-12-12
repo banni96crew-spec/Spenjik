@@ -152,6 +152,6 @@ static func create_combat_log_entry(
 
 static func create_game_result() -> Dictionary:
 	return {
-		"winner_id": "", "final_scores": [], "tie_break_used": false,
+		"winner_id": "", "final_scores": [], "placement_ids": [], "tie_break_used": false,
 		"tie_break_steps": [], "turf_level_10_ai_win_applied": false,
 	}

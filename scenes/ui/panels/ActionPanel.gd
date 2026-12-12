@@ -9,7 +9,6 @@ var selected_mode: String = ""
 var selected_engine_target_card_id: String = ""
 var selected_modifiers: Array[String] = []
 var _view: Dictionary = {}
-
 @onready var card_options: OptionButton = %CardOptions
 @onready var target_options: OptionButton = %TargetOptions
 @onready var mode_options: OptionButton = %ModeOptions
@@ -18,9 +17,14 @@ var _view: Dictionary = {}
 @onready var preview_label: Label = %PreviewLabel
 @onready var reason_label: DisabledReasonLabel = %ReasonLabel
 @onready var execute_button: Button = %ExecuteButton
+@onready var heist_panel: HeistTargetPanel = %HeistTargetPanel
+@onready var provocation_panel: ProvocationPanel = %ProvocationPanel
+@onready var decision_panel: DecisionPanel = %DecisionPanel
 
 
 func _ready() -> void:
+	heist_panel.selection_changed.connect(_refresh_controls)
+	provocation_panel.command_finished.connect(func(result: Dictionary) -> void: command_finished.emit(result))
 	card_options.item_selected.connect(_on_card_selected)
 	target_options.item_selected.connect(_on_target_selected)
 	mode_options.item_selected.connect(_on_mode_selected)
@@ -30,10 +34,13 @@ func _ready() -> void:
 	%DiscardButton.pressed.connect(_on_discard)
 	%EndButton.pressed.connect(_on_end_action)
 	%CancelButton.pressed.connect(clear_selection)
+	decision_panel.command_finished.connect(func(result: Dictionary) -> void: command_finished.emit(result))
 
 
 func refresh(view: Dictionary) -> void:
 	_view = view
+	decision_panel.refresh(view)
+	provocation_panel.refresh()
 	var hand: Array = _human_player().get("hand", [])
 	if not hand.has(selected_card_id):
 		clear_selection()
@@ -50,10 +57,15 @@ func clear_selection() -> void:
 
 
 func build_payload() -> Dictionary:
-	return UICommandPayloads.attack_payload(
+	var payload: Dictionary = UICommandPayloads.attack_payload(
 		selected_card_id, selected_target_id, selected_mode,
-		selected_modifiers, selected_engine_target_card_id
+		selected_modifiers, "" if _view.has("card_instances") or _view.has("campaign_context") else selected_engine_target_card_id
 	)
+	if _view.has("card_instances") or _view.has("campaign_context"):
+		payload["target_instance_id"] = selected_engine_target_card_id
+	if selected_card_id == GameIds.CARD_GRAND_HEIST:
+		payload["targets"] = [payload.duplicate(true), heist_panel.payload()]
+	return payload
 
 
 func _fill_card_options(hand: Array) -> void:
@@ -68,6 +80,15 @@ func _fill_card_options(hand: Array) -> void:
 
 
 func _refresh_controls() -> void:
+	var waiting: bool = not GameStateManager.get_pending_decision().get("decision", {}).is_empty()
+	%EndButton.disabled = waiting
+	if waiting:
+		execute_button.disabled = true
+		%DiscardButton.disabled = true
+		return
+	heist_panel.visible = selected_card_id == GameIds.CARD_GRAND_HEIST
+	if heist_panel.visible:
+		heist_panel.refresh(_view, selected_target_id)
 	_fill_modes()
 	_fill_targets()
 	_fill_engine_targets()
@@ -85,7 +106,7 @@ func _refresh_controls() -> void:
 		and _human_player().get("hand", []).has(GameIds.CARD_INSIDER)
 	)
 	if complete:
-		_show_preview(GameStateManager.get_combat_preview(payload))
+		preview_label.text = UIViewFormatters.combat_preview(GameStateManager.get_combat_preview(payload))
 	else:
 		preview_label.text = "Complete card, target, mode and target-card choices."
 
@@ -94,7 +115,11 @@ func _fill_modes() -> void:
 	mode_options.clear()
 	mode_options.add_item("No mode")
 	var modes: Array[String] = []
-	if selected_card_id == GameIds.CARD_BRUISER:
+	if selected_card_id == GameIds.CARD_EXCOMMUNICATION:
+		selected_mode = AttackModes.DESTROY_STASH
+	if selected_card_id == GameIds.CARD_GRAND_HEIST:
+		modes = [AttackModes.STEAL_NAL, AttackModes.DESTROY_STASH, AttackModes.DESTROY_WORKSHOP]
+	elif selected_card_id == GameIds.CARD_BRUISER:
 		modes = [AttackModes.STEAL_NAL, AttackModes.DESTROY_STASH]
 	elif selected_card_id == GameIds.CARD_CLEANER:
 		modes = [AttackModes.STEAL_NAL, AttackModes.DESTROY_WORKSHOP]
@@ -122,34 +147,12 @@ func _fill_targets() -> void:
 
 
 func _fill_engine_targets() -> void:
-	engine_options.clear()
-	engine_options.add_item("Choose Engine card")
-	engine_options.get_parent().visible = selected_card_id == GameIds.CARD_SABOTEUR
-	engine_options.visible = engine_options.get_parent().visible
-	if not engine_options.visible or selected_target_id.is_empty():
-		return
-	var result: Dictionary = GameStateManager.get_valid_engine_targets(
-		GameIds.PLAYER_HUMAN, selected_target_id
+	UIAttackTargets.populate(
+		engine_options, build_payload(), _view.get("card_definitions", {}),
+		_view.has("card_instances") or _view.has("campaign_context"), selected_engine_target_card_id
 	)
-	for card_id: String in result.get("engine_target_card_ids", []):
-		engine_options.add_item(_card_title(card_id))
-		engine_options.set_item_metadata(engine_options.item_count - 1, card_id)
-	_select_metadata(engine_options, selected_engine_target_card_id)
 
 
-func _show_preview(preview: Dictionary) -> void:
-	if not preview["ok"]:
-		preview_label.text = ErrorTextMap.to_text(preview["error"])
-		return
-	preview_label.text = (
-		"Blocked: %s · Steal: %d · Destroy: %s\nConsumes: %s"
-		% [
-			str(preview["would_be_blocked"]),
-			int(preview["stealable_nal"]),
-			str(preview["would_destroy"]),
-			", ".join(preview["cards_that_would_be_consumed"]),
-		]
-	)
 
 
 func _on_card_selected(index: int) -> void:
@@ -221,7 +224,6 @@ func _human_player() -> Dictionary:
 		if player.get("id") == GameIds.PLAYER_HUMAN:
 			return player
 	return {}
-
 
 func _card_title(card_id: String) -> String:
 	return str(

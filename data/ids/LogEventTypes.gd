@@ -8,6 +8,7 @@ const COPS_UPKEEP_PAID := "cops_upkeep_paid"
 const COPS_DEACTIVATED := "cops_deactivated"
 const MARKET_STARTED := "market_started"
 const CARD_PURCHASED := "card_purchased"
+const CARD_EFFECT_RESOLVED := "card_effect_resolved"
 const MARKET_ENDED_FOR_PLAYER := "market_ended_for_player"
 const ACTION_STARTED := "action_started"
 const ATTACK_EXECUTED := "attack_executed"
@@ -39,6 +40,7 @@ const ALL := [
 	COPS_DEACTIVATED,
 	MARKET_STARTED,
 	CARD_PURCHASED,
+	CARD_EFFECT_RESOLVED,
 	MARKET_ENDED_FOR_PLAYER,
 	ACTION_STARTED,
 	ATTACK_EXECUTED,

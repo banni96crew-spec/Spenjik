@@ -55,6 +55,10 @@ static func attack_payload(
 
 
 static func is_attack_complete(payload: Dictionary) -> bool:
+	if payload.get("card_id") == GameIds.CARD_GRAND_HEIST:
+		var legs: Array = payload.get("targets", [])
+		return legs.size() == 2 and legs.all(func(leg: Dictionary) -> bool:
+			return not str(leg.get("target_id", "")).is_empty() and not str(leg.get("mode", "")).is_empty() and (leg["mode"] == AttackModes.STEAL_NAL or not str(leg.get("target_instance_id", "")).is_empty()))
 	if (
 		str(payload.get("card_id", "")).is_empty()
 		or str(payload.get("target_id", "")).is_empty()
@@ -71,6 +75,7 @@ static func is_attack_complete(payload: Dictionary) -> bool:
 	if (
 		card_id == GameIds.CARD_SABOTEUR
 		and str(payload.get("engine_target_card_id", "")).is_empty()
+		and str(payload.get("target_instance_id", "")).is_empty()
 	):
 		return false
 	var modifiers: Array = payload.get("modifiers", [])

@@ -27,6 +27,8 @@ static func end_action_for_player(
 	state: Dictionary,
 	player_id: String
 ) -> Dictionary:
+	if not FactionRuntime.pending(state).is_empty():
+		return _failure(state, ValidationErrors.PHASE_NOT_READY)
 	if state.get("current_phase") != PhaseIds.ACTION:
 		return _failure(state, ValidationErrors.INVALID_PHASE)
 	var player: Dictionary = _find_player(state, player_id)
@@ -38,6 +40,7 @@ static func end_action_for_player(
 		return _failure(state, ValidationErrors.PLAYER_ALREADY_ACTION_DONE)
 	var candidate: Dictionary = state.duplicate(true)
 	var log_start: int = candidate["combat_log"].size()
+	ProvocationLogic.turn_ended(candidate, player_id)
 	_find_player(candidate, player_id)["action_done"] = true
 	_append_player_event(
 		candidate, LogEventTypes.ACTION_ENDED_FOR_PLAYER, player_id

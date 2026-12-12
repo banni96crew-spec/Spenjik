@@ -1,12 +1,26 @@
 class_name GameViewBuilder
 
 
+static func rebuild_preview(state: Dictionary, player_id: String) -> Dictionary:
+	var price: Dictionary = PriceLogic.get_rebuild_price(state, player_id)
+	var validation: Dictionary = MarketLogic.can_rebuild_district_control(state, player_id)
+	return {
+		"ok": validation["ok"], "error": validation["error"],
+		"player_id": player_id, "card_id": GameIds.CARD_DISTRICT_CONTROL,
+		"base_rebuild_price": price["base_rebuild_price"],
+		"final_rebuild_price": price["final_rebuild_price"],
+		"modifiers": price["modifiers"].duplicate(true),
+	}
+
+
 static func build_view(state: Dictionary) -> Dictionary:
 	if state.is_empty():
 		return _failure()
-	var view: Dictionary = state.duplicate(true)
+	var view: Dictionary = CampaignMarketView.snapshot(state)
+	var participants: Dictionary = view.get("campaign_context", {}).get("participants", {})
+	var human: Dictionary = participants.get(GameIds.PLAYER_HUMAN, {})
 	view["card_definitions"] = PresentationViewBuilder.cards_by_id(
-		MarketLogic.ALWAYS_AVAILABLE_CARD_IDS + MarketLogic.ROTATING_MARKET_POOL
+		human.get("available_card_ids", CampaignMatchContext.common_card_ids())
 	)
 	view["selected_role"] = PresentationViewBuilder.role(
 		RoleCatalog.get_by_id(state["selected_role_id"])
@@ -54,13 +68,15 @@ static func get_market_view(state: Dictionary, player_id: String) -> Dictionary:
 	var player: Dictionary = _find_player(state, player_id)
 	if state.is_empty():
 		return _failure()
-	if player.is_empty():
+	if player.is_empty() or not CampaignMarketView.can_query_buyer(state, player_id):
 		return _failure(ValidationErrors.INVALID_PLAYER_ID)
 	var market: Dictionary = state.get("market", {})
 	return _success({
 		"market": market.duplicate(true),
+		"faction_slots": FactionMarket.owner(state, player_id).get("slots", []).duplicate(),
+		"economic_targets": CardInstances.economic_targets(state, player_id).duplicate(true),
 		"cards": PresentationViewBuilder.cards_for_ids(
-			market.get("all_available_card_ids", [])
+			FactionMarket.offered_ids(state, player_id)
 		),
 		"player_id": player_id,
 		"nal": player["nal"],

@@ -1,8 +1,16 @@
 class_name TestGameStateFactory
 
 
+## Reconstructs instances after a test authors a position through legacy counters.
+static func refresh_instances(state: Dictionary) -> void:
+	state.erase("card_instances")
+	CardInstances.migrate(state)
+
+
 static func setup_state(game_seed: String = "test_seed_001") -> Dictionary:
-	return GameStateFactory.create_new_game_state(game_seed, 0)
+	var state: Dictionary = GameStateFactory.create_new_game_state(game_seed, 0)
+	state.erase("card_instances")
+	return state
 
 
 static func setup_with_offers(

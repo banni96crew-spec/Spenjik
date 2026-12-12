@@ -19,6 +19,8 @@ static func build_attack_log(result: Dictionary) -> Dictionary:
 	}
 	if result["blocked"]:
 		details["block_source"] = result["blocker"]
+	if not str(result.get("target_instance_id", "")).is_empty():
+		details["target_instance_id"] = result["target_instance_id"]
 	return GameStateFactory.create_combat_log_entry(event_type, {
 		"id": "log_%06d" % (state["combat_log"].size() + 1),
 		"round": state["round"],

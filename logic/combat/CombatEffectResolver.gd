@@ -4,21 +4,22 @@ class_name CombatEffectResolver
 ## Applies one validated, unblocked attack effect to a working state.
 static func resolve_effect(
 	state: Dictionary,
-	payload: Dictionary
+	payload: Dictionary,
+	reduction: int = 0
 ) -> Dictionary:
+	if FactionAttackEffects.is_steal(payload):
+		return FactionAttackEffects.resolve(state, payload, reduction)
+	if InstanceCombat.needs_target(payload) and not str(payload.get("target_instance_id", "")).is_empty():
+		return InstanceCombat.effect(state, payload, true)
 	var attacker: Dictionary = AttackValidator.find_player(
 		state, payload["attacker_id"]
 	)
 	var target: Dictionary = AttackValidator.find_player(
 		state, payload["target_id"]
 	)
-	var result: Dictionary = _empty_result()
+	var result: Dictionary = empty_result()
 	match payload["card_id"]:
-		GameIds.CARD_THUG:
-			return _resolve_steal(attacker, target, 6)
 		GameIds.CARD_BRUISER:
-			if payload["mode"] == AttackModes.STEAL_NAL:
-				return _resolve_steal(attacker, target, 8)
 			target["status_buildings"]["stash"] -= 1
 			target["vp"] = maxi(0, target["vp"] - 1)
 			attacker["nal"] += 3
@@ -26,8 +27,6 @@ static func resolve_effect(
 			result["vp_loss"] = 1
 			result["nal_gain"] = 3
 		GameIds.CARD_CLEANER:
-			if payload["mode"] == AttackModes.STEAL_NAL:
-				return _resolve_steal(attacker, target, 14)
 			target["status_buildings"]["workshop"] -= 1
 			target["vp"] = maxi(0, target["vp"] - 2)
 			target["skip_next_action"] = true
@@ -57,23 +56,15 @@ static func preview_effect(
 	blocked: bool
 ) -> Dictionary:
 	if blocked:
-		return _empty_result()
+		return empty_result()
+	if FactionAttackEffects.is_steal(payload):
+		return FactionAttackEffects.preview(state, payload)
+	if InstanceCombat.needs_target(payload) and not str(payload.get("target_instance_id", "")).is_empty():
+		return InstanceCombat.effect(state, payload, false)
 	var target: Dictionary = AttackValidator.find_player(
 		state, payload["target_id"]
 	)
-	var result: Dictionary = _empty_result()
-	if payload["card_id"] == GameIds.CARD_THUG:
-		return _steal_preview(target, 6)
-	if (
-		payload["card_id"] == GameIds.CARD_BRUISER
-		and payload["mode"] == AttackModes.STEAL_NAL
-	):
-		return _steal_preview(target, 8)
-	if (
-		payload["card_id"] == GameIds.CARD_CLEANER
-		and payload["mode"] == AttackModes.STEAL_NAL
-	):
-		return _steal_preview(target, 14)
+	var result: Dictionary = empty_result()
 	match payload["card_id"]:
 		GameIds.CARD_BRUISER:
 			result["destroyed_status_card_id"] = GameIds.CARD_STASH
@@ -95,32 +86,6 @@ static func preview_effect(
 	return result
 
 
-static func _resolve_steal(
-	attacker: Dictionary,
-	target: Dictionary,
-	max_steal: int
-) -> Dictionary:
-	var result: Dictionary = _steal_preview(target, max_steal)
-	var stolen: int = result["stolen_nal"]
-	target["nal"] = maxi(0, target["nal"] - stolen)
-	attacker["nal"] += stolen
-	return result
-
-
-static func _steal_preview(target: Dictionary, max_steal: int) -> Dictionary:
-	var result: Dictionary = _empty_result()
-	var protected: int = PriceLogic.get_protected_nal(
-		target["engine"]["accountants"]
-	)
-	result["protected_nal"] = protected
-	result["max_steal"] = max_steal
-	result["stolen_nal"] = mini(
-		max_steal, maxi(0, target["nal"] - protected)
-	)
-	result["nal_gain"] = result["stolen_nal"]
-	return result
-
-
 static func _destroy_engine(target: Dictionary, card_id: String) -> void:
 	match card_id:
 		GameIds.CARD_INFORMANT:
@@ -139,7 +104,7 @@ static func _destroy_engine(target: Dictionary, card_id: String) -> void:
 			target["engine"]["brothel"] = false
 
 
-static func _empty_result() -> Dictionary:
+static func empty_result() -> Dictionary:
 	return {
 		"stolen_nal": 0,
 		"protected_nal": 0,

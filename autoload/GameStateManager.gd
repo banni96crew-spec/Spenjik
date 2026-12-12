@@ -7,7 +7,7 @@ signal game_started(state: Dictionary)
 signal game_ended(result: Dictionary)
 
 var state: Dictionary = {}
-
+var campaign := CampaignSession.new()
 func has_active_game() -> bool:
 	return not state.is_empty()
 func get_state_snapshot() -> Dictionary:
@@ -15,28 +15,25 @@ func get_state_snapshot() -> Dictionary:
 func get_view() -> Dictionary:
 	if state.is_empty():
 		return _view_failure()
-	return GameViewBuilder.build_view(state)
+	return GameViewBuilder.build_view(_working())
 func reset_game() -> Dictionary:
 	state = {}
 	state_changed.emit({})
 	return {"ok": true, "error": ValidationErrors.OK, "state": {}}
 func start_new_game(config: Dictionary) -> Dictionary:
-	var result: Dictionary = GameSetupCoordinator.start(config)
+	var result: Dictionary = campaign.prepare_match(config)
 	if not result["ok"]:
 		return _failed(result)
 	state = result["state"].duplicate(true)
-	var safe: Dictionary = _safe_result(result)
-	game_started.emit(state.duplicate(true))
-	state_changed.emit(state.duplicate(true))
-	return safe
+	game_started.emit(CampaignMarketView.snapshot(state))
+	state_changed.emit(CampaignMarketView.snapshot(state))
+	return result.duplicate(true)
 func get_available_roles() -> Dictionary:
 	return GameViewBuilder.get_available_roles()
 func get_available_turf_levels() -> Dictionary:
 	return GameViewBuilder.get_available_turf_levels()
 func generate_contract_offers(config: Dictionary) -> Dictionary:
-	var result: Dictionary = (
-		GameSetupCoordinator.preview_contract_offers(config).duplicate(true)
-	)
+	var result: Dictionary = GameSetupCoordinator.preview_contract_offers(config).duplicate(true)
 	result["contract_offers"] = (
 		PresentationViewBuilder.contracts_for_ids(
 			result.get("contract_offer_ids", [])
@@ -44,8 +41,6 @@ func generate_contract_offers(config: Dictionary) -> Dictionary:
 	)
 	return result
 func get_contract_offers() -> Dictionary:
-	if state.is_empty():
-		return _view_failure()
 	return GameViewBuilder.get_contract_offers(state)
 func advance_phase() -> Dictionary:
 	return _commit(GamePhaseController.advance_phase(_working()), get_current_phase())
@@ -60,39 +55,41 @@ func end_action_for_player(player_id: String) -> Dictionary:
 		_working(), player_id
 	)
 	if result["ok"] and not result["state"]["active_action_player_id"].is_empty():
-		result = _combine_with_advance(result)
+		result = AIPhaseCoordinator.advance_result(result)
 	return _commit(result)
 func skip_action_for_player(player_id: String) -> Dictionary:
 	var result: Dictionary = PlayerPhaseEndLogic.skip_action_for_player(
 		_working(), player_id
 	)
 	if result["ok"] and not result["state"]["active_action_player_id"].is_empty():
-		result = _combine_with_advance(result)
+		result = AIPhaseCoordinator.advance_result(result)
 	return _commit(result)
 func get_current_phase() -> String:
 	return str(state.get("current_phase", ""))
 func get_round() -> int:
 	return int(state.get("round", 0))
-func buy_card(player_id: String, card_id: String) -> Dictionary:
-	return _commit(MarketLogic.buy_card(_working(), player_id, card_id))
+func buy_card(player_id: String, card_id: String, target_instance_id: String = "") -> Dictionary:
+	if not CampaignMarketView.can_query_buyer(state, player_id):
+		return _failed(_failure(ValidationErrors.INVALID_PLAYER_ID))
+	return _commit(MarketLogic.buy_card(_working(), player_id, card_id, target_instance_id))
 func rebuild_district_control(player_id: String) -> Dictionary:
 	return _commit(MarketLogic.rebuild_district_control(_working(), player_id))
 func get_rebuild_district_preview(player_id: String) -> Dictionary:
 	if state.is_empty():
 		return _selector_failure()
-	var price: Dictionary = PriceLogic.get_rebuild_price(state, player_id)
-	var validation: Dictionary = MarketLogic.can_rebuild_district_control(
-		state, player_id
-	)
-	return {
-		"ok": validation["ok"],
-		"error": validation["error"],
-		"player_id": player_id,
-		"card_id": GameIds.CARD_DISTRICT_CONTROL,
-		"base_rebuild_price": price["base_rebuild_price"],
-		"final_rebuild_price": price["final_rebuild_price"],
-		"modifiers": price["modifiers"].duplicate(true),
-	}
+	return GameViewBuilder.rebuild_preview(state, player_id)
+func perform_ritual(player_id: String, instance_id: String) -> Dictionary:
+	if not CampaignMarketView.can_query_buyer(state, player_id):
+		return _failed(_failure(ValidationErrors.INVALID_PLAYER_ID))
+	return _commit(RitualLogic.perform(_working(), player_id, instance_id))
+func resolve_pending_decision(player_id: String, instance_id: String = "", discard_card_id: String = "") -> Dictionary:
+	return _commit(FactionDecision.respond(_working(), player_id, instance_id, discard_card_id))
+func get_pending_decision() -> Dictionary:
+	return _select(FactionDecision.view(_working()))
+func get_ritual_options(player_id: String) -> Dictionary:
+	if not CampaignMarketView.can_query_buyer(state, player_id):
+		return {"ok": false, "error": ValidationErrors.INVALID_PLAYER_ID, "options": []}
+	return _select(RitualLogic.options(_working(), player_id))
 func get_rebuild_district_disabled_reason(player_id: String) -> String:
 	if state.is_empty():
 		return ValidationErrors.GAME_NOT_STARTED
@@ -102,38 +99,40 @@ func get_rebuild_district_disabled_reason(player_id: String) -> String:
 func get_market_view(player_id: String) -> Dictionary:
 	if state.is_empty():
 		return _view_failure()
-	return GameViewBuilder.get_market_view(state, player_id)
+	return GameViewBuilder.get_market_view(_working(), player_id)
 func get_card_price_preview(player_id: String, card_id: String) -> Dictionary:
-	return _select(PriceLogic.get_card_price(state, player_id, card_id))
-func get_purchase_disabled_reason(player_id: String, card_id: String) -> String:
+	return _select(CampaignMarketView.price_preview(state, player_id, card_id))
+func get_purchase_disabled_reason(player_id: String, card_id: String, target_instance_id: String = "") -> String:
 	if state.is_empty():
 		return ValidationErrors.GAME_NOT_STARTED
-	return str(MarketLogic.can_buy_card(state, player_id, card_id)["error"])
+	if not CampaignMarketView.can_query_buyer(state, player_id):
+		return ValidationErrors.INVALID_PLAYER_ID
+	return str(MarketLogic.can_buy_card(state, player_id, card_id, target_instance_id)["error"])
 func get_income_preview(player_id: String) -> Dictionary:
-	return _select(IncomePreviewBuilder.get_income_preview(state, player_id))
+	return _select(CampaignMarketView.income_preview(state, player_id))
 func get_cops_upkeep_preview(player_id: String) -> Dictionary:
 	return _select(IncomePreviewBuilder.get_cops_upkeep_preview(state, player_id))
 func get_protected_nal_preview(player_id: String) -> Dictionary:
 	return _select(IncomePreviewBuilder.get_protected_nal_preview(state, player_id))
 func execute_attack(payload: Dictionary) -> Dictionary:
-	return _commit(CombatEngine.resolve_attack(_working(), payload))
+	return _commit(CampaignMarketView.execute_attack(_working(), payload))
 func discard_war_card(player_id: String, card_id: String) -> Dictionary:
 	return _commit(CombatEngine.discard_war_card(_working(), player_id, card_id))
 func get_combat_preview(payload: Dictionary) -> Dictionary:
-	return _select(CombatEngine.get_combat_preview(state, payload))
+	return _select(CampaignMarketView.combat_preview(_working(), payload))
 func get_valid_targets(action_payload: Dictionary) -> Dictionary:
-	return _select(CombatEngine.get_valid_targets(state, action_payload))
+	return _select(CampaignMarketView.valid_targets(_working(), action_payload))
 func get_valid_engine_targets(attacker_id: String, target_id: String) -> Dictionary:
-	return _select(CombatEngine.get_valid_engine_targets(state, attacker_id, target_id))
+	return _select(CampaignMarketView.engine_targets(_working(), attacker_id, target_id))
+func get_valid_instance_targets(payload: Dictionary) -> Dictionary:
+	return _select(CampaignMarketView.instance_targets(_working(), payload))
 func get_action_disabled_reason(action_payload: Dictionary) -> String:
 	if state.is_empty():
 		return ValidationErrors.GAME_NOT_STARTED
-	return str(CombatEngine.validate_attack(state, action_payload)["error"])
+	return CampaignMarketView.action_disabled_reason(_working(), action_payload)
 func claim_contract(player_id: String, contract_id: String) -> Dictionary:
 	return _commit(ContractLogic.claim_contract(_working(), player_id, contract_id))
 func get_contract_state(player_id: String) -> Dictionary:
-	if state.is_empty():
-		return _view_failure()
 	return GameViewBuilder.get_contract_state(state, player_id)
 func get_contract_claim_disabled_reason(player_id: String, contract_id: String) -> String:
 	if state.is_empty():
@@ -146,16 +145,12 @@ func complete_human_street_deal(payload: Dictionary) -> Dictionary:
 		AIPhaseCoordinator.complete_human_street_deal(_working(), payload)
 	)
 func get_street_deal_view(player_id: String) -> Dictionary:
-	if state.is_empty():
-		return _view_failure()
 	return GameViewBuilder.get_street_deal_view(state, player_id)
 func get_street_deal_disabled_reason(payload: Dictionary) -> String:
 	if state.is_empty():
 		return ValidationErrors.GAME_NOT_STARTED
 	return str(StreetDealLogic.validate_street_deal_choice(state, payload)["error"])
 func get_debt_status(player_id: String) -> Dictionary:
-	if state.is_empty():
-		return _view_failure()
 	return GameViewBuilder.get_debt_status(state, player_id)
 func select_contact(payload: Dictionary) -> Dictionary:
 	return _commit(AIPhaseCoordinator.complete_human_contact(_working(), payload))
@@ -166,8 +161,6 @@ func get_contact_offer(player_id: String) -> Dictionary:
 		return _view_failure()
 	return GameViewBuilder.get_contact_offer(state, player_id)
 func get_contact_state(player_id: String) -> Dictionary:
-	if state.is_empty():
-		return _view_failure()
 	return GameViewBuilder.get_contact_state(state, player_id)
 func get_contact_disabled_reason(payload: Dictionary) -> String:
 	if state.is_empty():
@@ -186,17 +179,29 @@ func get_ai_state(player_id: String) -> Dictionary:
 		return _view_failure()
 	return GameViewBuilder.get_ai_state(state, player_id)
 func get_ai_profiles_view() -> Dictionary:
-	if state.is_empty():
-		return _view_failure()
 	return GameViewBuilder.get_ai_profiles_view(state)
 func get_turf_level() -> int:
 	return TurfLevelIds.BASE if state.is_empty() else int(state["turf_level"])
 func get_turf_level_view() -> Dictionary:
-	if state.is_empty():
-		return _view_failure()
 	return GameViewBuilder.get_turf_level_view(state)
+func activate_exchange(player_id: String, instance_id: String, card_ids: Array, bindings: Dictionary = {}) -> Dictionary:
+	if not CampaignMarketView.can_query_buyer(state, player_id):
+		return _failed(_failure(ValidationErrors.INVALID_PLAYER_ID))
+	return _commit(FactionSpecialPurchase.exchange(_working(), player_id, instance_id, card_ids, bindings))
+func buy_holding_copy(player_id: String, target_instance_id: String = "") -> Dictionary:
+	if not CampaignMarketView.can_query_buyer(state, player_id):
+		return _failed(_failure(ValidationErrors.INVALID_PLAYER_ID))
+	return _commit(FactionSpecialPurchase.buy_holding_copy(_working(), player_id, target_instance_id))
+func get_special_market_view(player_id: String, exchange_id: String = "", card_ids: Array = [], bindings: Dictionary = {}) -> Dictionary:
+	return _select(FactionSpecialPurchase.view(_working(), player_id, exchange_id, card_ids, bindings))
+func activate_provocation(player_id: String, source_id: String, marks: Array, opponent_id: String = "") -> Dictionary:
+	if not CampaignMarketView.can_query_buyer(state, player_id):
+		return _failed(_failure(ValidationErrors.INVALID_PLAYER_ID))
+	return _commit(ProvocationLogic.activate(_working(), player_id, source_id, marks, opponent_id))
+func get_provocation_view(player_id: String) -> Dictionary:
+	return _select(ProvocationView.build(_working(), player_id))
 func _working() -> Dictionary:
-	return state.duplicate(true)
+	return CardInstances.working_copy(state)
 func _select(result: Dictionary) -> Dictionary:
 	if state.is_empty():
 		return _selector_failure()
@@ -211,38 +216,26 @@ func _commit(result: Dictionary, previous_phase: String = "") -> Dictionary:
 	if not validation["ok"]:
 		return _failed(_failure(validation["error"]))
 	var old_phase: String = get_current_phase() if previous_phase.is_empty() else previous_phase
+	var new_phase: String = candidate["current_phase"]
 	state = candidate.duplicate(true)
-	var safe: Dictionary = _safe_result(result)
-	state_changed.emit(state.duplicate(true))
-	if old_phase != get_current_phase():
-		phase_changed.emit(get_current_phase())
-	if old_phase != PhaseIds.GAME_OVER and get_current_phase() == PhaseIds.GAME_OVER:
-		game_ended.emit(state["game_result"].duplicate(true))
+	var safe: Dictionary = CampaignMarketView.command_result(state, result)
+	if old_phase != PhaseIds.GAME_OVER and new_phase == PhaseIds.GAME_OVER:
+		safe.merge(campaign.record_finished_match(state))
+	state_changed.emit(CampaignMarketView.snapshot(state))
+	if old_phase != new_phase:
+		phase_changed.emit(new_phase)
+	if old_phase != PhaseIds.GAME_OVER and new_phase == PhaseIds.GAME_OVER:
+		game_ended.emit(candidate["game_result"].duplicate(true))
 	return safe
-func _combine_with_advance(result: Dictionary) -> Dictionary:
-	var advanced: Dictionary = GamePhaseController.advance_action_player(result["state"])
-	if not advanced["ok"]:
-		return advanced
-	var combined: Dictionary = result.duplicate(true)
-	combined["state"] = advanced["state"]
-	combined["log_entries"].append_array(advanced["log_entries"])
-	return combined
 func _failed(result: Dictionary) -> Dictionary:
-	var safe: Dictionary = result.duplicate(true)
-	safe["state"] = state.duplicate(true)
+	var safe: Dictionary = CampaignMarketView.command_result(state, result)
 	if not safe.has("log_entries"):
 		safe["log_entries"] = []
 	action_failed.emit(str(safe.get("error", ValidationErrors.INVALID_STATE)), safe.duplicate(true))
-	return safe
-func _safe_result(result: Dictionary) -> Dictionary:
-	var safe: Dictionary = result.duplicate(true)
-	safe["state"] = state.duplicate(true)
 	return safe
 func _failure(error: String) -> Dictionary:
 	return {"ok": false, "error": error, "state": {}, "log_entries": []}
 func _selector_failure() -> Dictionary:
 	return {"ok": false, "error": ValidationErrors.GAME_NOT_STARTED}
 func _view_failure() -> Dictionary:
-	return {
-		"ok": false, "error": ValidationErrors.GAME_NOT_STARTED, "view": {},
-	}
+	return {"ok": false, "error": ValidationErrors.GAME_NOT_STARTED, "view": {}}

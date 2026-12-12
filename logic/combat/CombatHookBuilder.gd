@@ -15,6 +15,7 @@ static func build_resolved_attack_event(
 		"attacker_id": payload["attacker_id"],
 		"target_id": payload["target_id"],
 		"target_is_ai": target["is_ai"],
+		"target_is_strong_ai": target["is_strong_ai"],
 		"card_id": payload["card_id"],
 		"mode": payload["mode"],
 		"engine_target_card_id": payload["engine_target_card_id"],
