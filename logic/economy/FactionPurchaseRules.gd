@@ -80,18 +80,19 @@ static func place(
 
 ## Applies purchase-triggered income, using prices actually paid this market.
 static func apply_purchase_income(state: Dictionary, player: Dictionary, card: CardDefinition, price: int) -> void:
-	if card.id == GameIds.CARD_MONEY_CHANGER or price < 5 or CardInstances.owned(
-		state, player["id"], GameIds.CARD_MONEY_CHANGER
-	).is_empty():
-		return
-	var purchases: Array[Dictionary] = _purchases_this_market(state, player["id"])
+	player["nal"] += purchase_income_bonus(state, player["id"], card.id, price)
+
+
+## Returns the actual purchase-triggered bank payout before the purchase is logged.
+static func purchase_income_bonus(state: Dictionary, player_id: String, card_id: String, price: int) -> int:
+	if card_id == GameIds.CARD_MONEY_CHANGER or price < 5 or CardInstances.owned(state, player_id, GameIds.CARD_MONEY_CHANGER).is_empty():
+		return 0
+	var purchases: Array[Dictionary] = _purchases_this_market(state, player_id)
 	for index: int in range(purchases.size() - 1, -1, -1):
 		var purchase: Dictionary = purchases[index]
-		if purchase["card_id"] == GameIds.CARD_MONEY_CHANGER:
-			break
-		if purchase["final_price"] >= 5:
-			return
-	player["nal"] += 1
+		if purchase["card_id"] == GameIds.CARD_MONEY_CHANGER: break
+		if purchase["final_price"] >= 5: return 0
+	return 1
 
 
 static func price_modifiers(

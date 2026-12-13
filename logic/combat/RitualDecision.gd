@@ -6,18 +6,8 @@ static func offer(state: Dictionary, payload: Dictionary, effect: Dictionary, bl
 	if blocked or payload["attacker_id"] != GameIds.PLAYER_HUMAN:
 		return
 	var source: String = payload["card_id"]
-	if source == GameIds.CARD_ACCUSER:
-		if effect["stolen_nal"] != 2:
-			return
-	elif source == GameIds.CARD_EXCOMMUNICATION:
-		if effect["destroyed_status_card_id"].is_empty():
-			return
-	else:
-		return
-	var choices: Array[Dictionary] = RitualLogic.available(state, payload["attacker_id"], source)
-	choices = choices.filter(func(choice: Dictionary) -> bool: return choice["error"] == ValidationErrors.OK)
-	if choices.is_empty():
-		return
+	var choices: Array[Dictionary] = eligible_options(state, payload, effect, blocked)
+	if choices.is_empty(): return
 	FactionRuntime.ensure(state)
 	state["faction_effects"]["pending"] = {
 		"kind": "ritual", "player_id": payload["attacker_id"],
@@ -46,3 +36,19 @@ static func respond(state: Dictionary, player_id: String, instance_id: String) -
 		)
 		return {"ok": true, "error": ValidationErrors.OK, "state": candidate, "log_entries": [entry]}
 	return RitualLogic.perform(candidate, player_id, instance_id, decision["payload"]["source_card_id"])
+
+
+static func eligible_options(state: Dictionary, payload: Dictionary, effect: Dictionary, blocked: bool) -> Array[Dictionary]:
+	if blocked: return []
+	var source: String = payload["card_id"]
+	if source == GameIds.CARD_ACCUSER:
+		if effect["stolen_nal"] != 2:
+			return []
+	elif source == GameIds.CARD_EXCOMMUNICATION:
+		if effect["destroyed_status_card_id"].is_empty():
+			return []
+	else:
+		return []
+	var choices: Array[Dictionary] = RitualLogic.available(state, payload["attacker_id"], source)
+	choices = choices.filter(func(choice: Dictionary) -> bool: return choice["error"] == ValidationErrors.OK)
+	return choices

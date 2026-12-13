@@ -92,6 +92,29 @@ Implementation target:
 
 Решение должно быть возможно воспроизвести по начальному снимку, общему состоянию случайности и записанным выборам. Просмотр вариантов не сдвигает шаг случайности. Для приёмки нужны позиции, в которых бот действительно играет карту своей банды, и позиции, где защита, цена или отсутствие права исключают привлекательный вариант.
 
+### Implemented faction decision policy (step 6)
+
+This technical policy applies only when the captured campaign participant has a faction. Standalone purchase scores, target weights, fallbacks, attack probability, and random tie behavior remain unchanged. Resource profile values and card balance are unchanged.
+
+| Faction | Priority among legal actions, from first to last |
+| --- | --- |
+| Raiders | Productive attack or destruction; War purchases; income or discount engines; defense; status. |
+| Brothers | A usable building defense when attacked; provocation; defense purchases; guarded-point income; status; attack. |
+| Economists | Exchange activation; Holding buyback and income or discount purchases; status; defense; attack. |
+| Fanatics | Affordable VP ritual; defense of a consecrated building; buildings or Donation Cup; attack. Deferred defense and income remain candidates even without an immediate payout. |
+
+Within a priority, compare expected VP, actual gained or protected Nal, lower wallet cost, existing profile score, then stable card, target, and instance identifiers. Attack VP includes denied opponent VP and an affordable immediate ritual. Purchase VP is the copy's immediate contribution; a purchase's immediate bank payout comes from the same Money Changer selector used by resolution. Accountant estimates include the wallet amount immediately added to theft protection. Future income is not added as immediate cash. Exchange pairs receive the sum of the two profile scores (including applicable War weights). Attack profile score retains the documented target weights after the resource criteria. No faction tie in these comparisons consumes random. Provocation opponent ties use exactly the separate rule above.
+
+`AIFactionPolicy` orders legal candidates. `AIFactionMarket` rebuilds ordinary and special market choices after each success. `AIFactionSpecialMarket` uses the same purchase, Exchange, Holding, and ritual validators as human commands. The market iteration bound derives from one purchase per catalog kind, the initial Exchange copies, one ritual, and one Holding right. Paid actions preserve `minimum_reserve_nal` in the atomic final wallet, including a confirmed immediate Money Changer payout; a zero-wallet-cost action remains allowed when the wallet is already below reserve.
+
+`AIFactionAttacks` enumerates exact targets and complete legal Grand Heist declarations, including at most one destruction. It rejects closed kinds, invalid targets, and attacks with no predicted loot or destruction; legally blocked attacks remain available only through the existing profile fallback. Estimates account for compulsory and deterministic bot defenses. `AIProvocationLogic` validates marks through `ProvocationLogic`, ranks legal opponents without mutation, and consumes one shared random step only for a full opponent tie.
+
+`AIDefenseLogic` declines when no damage can be prevented. Otherwise it selects an affordable legal source with the lowest sum of its card price, wallet payment, and required discarded War card price, then fewer discarded cards, lower wallet payment, and stable IDs. Human Chain discards the cheapest eligible owned War card. Defense choices execute through `FactionDefense` inside the common combat transaction. `AIFollowupLogic` chooses a legal concrete immediate ritual by VP, wallet cost, and instance ID; Holding records one actually destroyed eligible engine through `HoldingDecision`.
+
+Faction Action rolls attack probability once when War cards are held. Non-attack provocations can run even if that roll fails. New actions always use the updated state. Human defense pauses the declared attack, preserves the original roll and Grand Heist stage, and resumes the remaining turn through `AIWaitingTurn` and the phase coordinator. A consumed human skip automatically runs the remaining faction AI Action instead of leaving the desktop party waiting on an unavailable human turn.
+
+Acceptance evidence belongs in the faction AI unit, integration, and full-match replay tests for F-21, F-22, and F-25. Replay compares every gameplay field and per-round checkpoint, including decisions, offers, instances, wallets, VP, logs, random history, and placement; campaign replay retains captured rights and does not deliver a second match result.
+
 ## 1. Purpose
 
 The AI system controls the three local AI opponents in a single-player run.

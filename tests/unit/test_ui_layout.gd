@@ -59,7 +59,7 @@ func test_game_layout_width_budget_at_design_viewport() -> void:
 	)
 	assert_gte(
 		expected_center,
-		UITabletopLayoutTokens.MIN_CENTER_WIDTH_FOR_SIX_MARKET_CARDS,
+		float(UITabletopLayoutTokens.MIN_CENTER_WIDTH_FOR_SIX_MARKET_CARDS),
 		"Center column budget too narrow for six market cards"
 	)
 	assert_true(GameStateManager.start_new_game(_valid_config())["ok"])

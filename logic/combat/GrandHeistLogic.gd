@@ -80,7 +80,7 @@ static func preview(state: Dictionary, payload: Dictionary) -> Dictionary:
 	var previews: Array[Dictionary] = []
 	var working: Dictionary = state.duplicate(true)
 	for leg: Dictionary in checked["legs"]:
-		previews.append(CombatPreviewBuilder.build(working, leg, previews.is_empty()))
+		previews.append(AIDefenseLogic.expected(working, leg, CombatPreviewBuilder.build(working, leg, previews.is_empty())))
 		var simulated: Dictionary = CombatEngine.resolve_immediate(working, leg, {}, previews.size() == 1)
 		if not simulated["ok"]:
 			return {"ok": false, "error": simulated["error"], "legs": []}

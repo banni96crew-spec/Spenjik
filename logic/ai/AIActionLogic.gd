@@ -2,13 +2,11 @@ class_name AIActionLogic
 
 ## Builds and selects AI attack options (§5.12-5.16, §8.5). Honors mode
 ## preferences, deterministic Saboteur priority, and Insider-only-with-Thug.
-## All validity/blocked decisions come from CombatEngine; never mutates state.
 
 const SABOTEUR_PRIORITY: Array[String] = [
 	GameIds.CARD_BROTHEL, GameIds.CARD_LAUNDRY,
 	GameIds.CARD_ACCOUNTANT, GameIds.CARD_INFORMANT,
 ]
-
 
 ## Returns the War card IDs currently in a player's hand, in hand order.
 static func war_cards_in_hand(state: Dictionary, player_id: String) -> Array[String]:
@@ -20,13 +18,14 @@ static func war_cards_in_hand(state: Dictionary, player_id: String) -> Array[Str
 			result.append(card_id)
 	return result
 
-
 ## Builds valid attack options split into unblocked and blocked-valid lists.
 static func build_attack_options(
 	state: Dictionary,
 	player_id: String,
 	profile: AIProfileDefinition
 ) -> Dictionary:
+	if AIFactionPolicy.enabled(state, player_id):
+		return AIFactionAttacks.build(state, player_id, profile)
 	var attacker: Dictionary = _find(state, player_id)
 	var options: Array[Dictionary] = []
 	var blocked: Array[Dictionary] = []
@@ -54,7 +53,6 @@ static func build_attack_options(
 					options.append(option)
 	return {"ok": true, "options": options, "blocked_options": blocked}
 
-
 ## Selects the highest final-score option, breaking exact ties with SeededPicker.
 static func choose_attack_option(
 	state: Dictionary,
@@ -63,6 +61,8 @@ static func choose_attack_option(
 	if options.is_empty():
 		return {"ok": false, "error": ValidationErrors.NO_VALID_AI_ACTION,
 			"option": {}, "random": state["random"]}
+	if options[0].has("priority"):
+		return {"ok": true, "error": ValidationErrors.OK, "option": AIFactionPolicy.best(options), "random": state["random"]}
 	var best: float = -1.0
 	for option: Dictionary in options:
 		best = maxf(best, float(option["final_score"]))
@@ -79,9 +79,10 @@ static func choose_attack_option(
 	return {"ok": true, "error": ValidationErrors.OK,
 		"option": pick["selected"], "random": pick["random"]}
 
-
 ## Converts a chosen option into a canonical CombatEngine attack payload.
 static func build_payload_from_option(option: Dictionary) -> Dictionary:
+	if option.has("payload"):
+		return option["payload"].duplicate(true)
 	var payload := {
 		"attacker_id": option["attacker_id"],
 		"target_id": option["target_id"],
@@ -93,7 +94,6 @@ static func build_payload_from_option(option: Dictionary) -> Dictionary:
 	if not str(option.get("target_instance_id", "")).is_empty():
 		payload["target_instance_id"] = option["target_instance_id"]
 	return payload
-
 
 static func _card_target_payloads(
 	state: Dictionary,
@@ -120,7 +120,6 @@ static func _card_target_payloads(
 		GameIds.CARD_SABOTEUR:
 			return _saboteur_payloads(state, attacker, target_id)
 	return []
-
 
 static func _thug_payloads(
 	state: Dictionary,
@@ -149,7 +148,6 @@ static func _thug_payloads(
 				return [with_insider]
 	return [base]
 
-
 static func _destructive_payloads(
 	state: Dictionary,
 	attacker: Dictionary,
@@ -174,7 +172,6 @@ static func _destructive_payloads(
 		results.append(steal)
 	return results
 
-
 static func _saboteur_payloads(
 	state: Dictionary,
 	attacker: Dictionary,
@@ -192,7 +189,6 @@ static func _saboteur_payloads(
 		if CombatEngine.validate_attack(state, payload)["ok"]:
 			return [payload]
 	return []
-
 
 static func _make_option(
 	state: Dictionary,
@@ -222,7 +218,6 @@ static func _make_option(
 		option["target_instance_id"] = payload["target_instance_id"]
 	return option
 
-
 static func _payload(
 	attacker_id: String,
 	target_id: String,
@@ -239,7 +234,6 @@ static func _payload(
 		"modifiers": modifiers.duplicate(),
 		"engine_target_card_id": engine_target_card_id,
 	}
-
 
 static func _find(state: Dictionary, player_id: String) -> Dictionary:
 	for player: Dictionary in state.get("players", []):

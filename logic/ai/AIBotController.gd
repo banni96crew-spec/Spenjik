@@ -99,6 +99,8 @@ static func run_action_for_ai(state: Dictionary, player_id: String) -> Dictionar
 	var profile: AIProfileDefinition = resolved["profile"]
 	if state.get("active_action_player_id") != player_id:
 		return _action_failure(state, ValidationErrors.NOT_ACTIVE_PLAYER, player_id, profile.id)
+	if AIFactionPolicy.enabled(state, player_id):
+		return AIFactionTurn.run(state, player_id, profile)
 	var working: Dictionary = state
 	var attacks: Array = []
 	var log_entries: Array = []

@@ -11,6 +11,8 @@ static func run_purchase_loop(
 	player_id: String,
 	profile: AIProfileDefinition
 ) -> Dictionary:
+	if AIFactionPolicy.enabled(state, player_id):
+		return AIFactionMarket.run(state, player_id, profile)
 	var working: Dictionary = state
 	var purchases: Array[Dictionary] = []
 	var log_entries: Array = []
@@ -67,6 +69,8 @@ static func build_purchase_candidates(
 	player_id: String,
 	profile: AIProfileDefinition
 ) -> Dictionary:
+	if AIFactionPolicy.enabled(state, player_id):
+		return {"ok": true, "candidates": AIFactionMarket.purchases(state, player_id, profile)}
 	var candidates: Array[Dictionary] = []
 	var player: Dictionary = _find_player(state, player_id)
 	if player.is_empty():
@@ -120,6 +124,8 @@ static func choose_purchase_candidate(
 ) -> Dictionary:
 	if candidates.is_empty():
 		return _no_choice(state)
+	if candidates[0].has("priority"):
+		return {"ok": true, "error": ValidationErrors.OK, "candidate": AIFactionPolicy.best(candidates), "random": state["random"]}
 	var best: float = -1.0
 	for candidate: Dictionary in candidates:
 		best = maxf(best, float(candidate["final_score"]))

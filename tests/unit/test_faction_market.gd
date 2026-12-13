@@ -109,13 +109,17 @@ func test_hidden_laundry_stays_a_legal_neutral_target_and_logs_are_safe() -> voi
 	TestPlayers.find(raw, HUMAN)["hand"].append(GameIds.CARD_SABOTEUR)
 	GameStateManager.state = raw
 	var targets: Array = GameStateManager.get_valid_engine_targets(HUMAN, BOT)["engine_target_card_ids"]
-	assert_eq(targets.size(), 1)
+	assert_eq(targets.size(), 2)
 	assert_does_not_have(targets, laundry)
+	assert_does_not_have(targets, GameIds.CARD_MONEY_CHANGER)
+	var laundry_instance: String = CardInstances.owned(raw, BOT, laundry)[0]["instance_id"]
+	var laundry_reference: String = CampaignMarketView.HIDDEN_INSTANCE_PREFIX + laundry_instance
+	assert_has(targets, laundry_reference)
 	var payload: Dictionary = CombatTestHelper.payload(GameIds.CARD_SABOTEUR, "", BOT, [], laundry)
 	assert_false(GameStateManager.get_combat_preview(payload)["ok"])
 	assert_false(GameStateManager.execute_attack(payload)["ok"])
 	assert_eq(GameStateManager.get_state_snapshot(), raw)
-	payload["engine_target_card_id"] = targets[0]
+	payload["engine_target_card_id"] = laundry_reference
 	var preview: Dictionary = GameStateManager.get_combat_preview(payload)
 	assert_true(preview["ok"])
 	assert_eq(preview["would_destroy"], "Hidden card")

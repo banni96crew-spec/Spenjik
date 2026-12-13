@@ -13,7 +13,10 @@ static func complete_human_market(state: Dictionary) -> Dictionary:
 	var advanced: Dictionary = GamePhaseController.advance_phase(ai["state"])
 	if not advanced["ok"]:
 		return _failure(state, advanced["error"])
-	return _combined_result(human, ai, advanced)
+	var combined: Dictionary = _combined_result(human, ai, advanced)
+	if state.has("campaign_context") and advanced["state"]["active_action_player_id"] != GameIds.PLAYER_HUMAN:
+		return AISkippedHumanFlow.finish(combined)
+	return combined
 
 
 static func complete_human_action(state: Dictionary) -> Dictionary:

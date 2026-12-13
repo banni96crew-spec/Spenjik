@@ -67,3 +67,18 @@ static func respond(state: Dictionary, player_id: String, choice_id: String) -> 
 	var entry: Dictionary = FactionEffectLog.append(candidate, player_id, GameIds.CARD_SHELL_HOLDING,
 		"holding_choice", {"choice_id": choice_id, "card_id": decision["payload"]["card_id"]})
 	return {"ok": true, "error": ValidationErrors.OK, "state": candidate, "log_entries": [entry]}
+
+
+## Records the same right for a bot, without opening a human-only decision window.
+static func remember_destroyed(state: Dictionary, payload: Dictionary, effect: Dictionary) -> Dictionary:
+	var owner: String = payload["target_id"]
+	var card_id: String = str(effect["destroyed_engine_card_id"])
+	if card_id.is_empty() or CardInstances.owned(state, owner, GameIds.CARD_SHELL_HOLDING).is_empty(): return state
+	var working: Dictionary = state.duplicate(true)
+	FactionRuntime.ensure(working)
+	var flags: Dictionary = working["faction_effects"]["players"][owner]
+	if flags["holding_selected_round"] == state["round"]: return state
+	flags["holding"] = {"card_id": card_id, "market_round": state["round"] + 1}
+	flags["holding_selected_round"] = state["round"]
+	FactionEffectLog.append(working, owner, GameIds.CARD_SHELL_HOLDING, "holding_choice", {"choice_id": "remember", "card_id": card_id})
+	return working

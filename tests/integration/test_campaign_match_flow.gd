@@ -168,15 +168,16 @@ func _play_full_match() -> Dictionary:
 			result = GameStateManager.advance_phase()
 			if not result["ok"]:
 				return result
-		for card_id: String in [GameIds.CARD_WORKSHOP, GameIds.CARD_DISTRICT_CONTROL, GameIds.CARD_STASH]:
+		for card_id: String in [GameIds.CARD_STASH, GameIds.CARD_ACCOUNTANT, GameIds.CARD_WORKSHOP, GameIds.CARD_DISTRICT_CONTROL]:
 			if GameStateManager.get_purchase_disabled_reason(GameIds.PLAYER_HUMAN, card_id) == "":
 				assert_true(GameStateManager.buy_card(GameIds.PLAYER_HUMAN, card_id)["ok"])
 		result = GameStateManager.end_market_for_player(GameIds.PLAYER_HUMAN)
 		if not result["ok"]:
 			return result
-		result = GameStateManager.end_action_for_player(GameIds.PLAYER_HUMAN)
-		if not result["ok"]:
-			return result
+		if GameStateManager.get_current_phase() == PhaseIds.ACTION:
+			result = GameStateManager.end_action_for_player(GameIds.PLAYER_HUMAN)
+			if not result["ok"]:
+				return result
 		if GameStateManager.get_current_phase() == PhaseIds.STREET_DEAL:
 			result = _resolve_street_deal()
 			if not result["ok"]:

@@ -6,6 +6,8 @@ static func validate_attack(
 	state: Dictionary,
 	payload: Dictionary
 ) -> Dictionary:
+	if payload.get("card_id") == GameIds.CARD_GRAND_HEIST and payload.has("targets"):
+		return GrandHeistLogic.validate(state, payload)
 	return AttackValidator.validate_attack(state, payload)
 
 
@@ -15,12 +17,12 @@ static func resolve_attack(
 	payload: Dictionary
 ) -> Dictionary:
 	if not FactionRuntime.pending(state).is_empty():
-		return _failure(state, ValidationErrors.PHASE_NOT_READY)
+		return CombatResult.failure(state, ValidationErrors.PHASE_NOT_READY)
 	if payload.get("card_id") == GameIds.CARD_GRAND_HEIST:
 		return GrandHeistLogic.resolve(state, payload)
 	var checked: Dictionary = validate_attack(state, payload)
 	if not checked["ok"]:
-		return _failure(state, checked["error"])
+		return CombatResult.failure(state, checked["error"])
 	var normalized: Dictionary = checked["payload"]
 	var options: Array[Dictionary] = FactionDefense.options(state, normalized)
 	if normalized["target_id"] == GameIds.PLAYER_HUMAN and not options.is_empty():
@@ -34,7 +36,7 @@ static func resolve_immediate(
 ) -> Dictionary:
 	var validation: Dictionary = AttackValidator.validate_attack(state, payload, consume_cards)
 	if not validation["ok"]:
-		return _failure(state, validation["error"])
+		return CombatResult.failure(state, validation["error"])
 	var normalized: Dictionary = validation["payload"]
 	var candidate: Dictionary = state.duplicate(true)
 	var log_start: int = candidate["combat_log"].size()
@@ -47,6 +49,8 @@ static func resolve_immediate(
 	var defense: Dictionary = DefenseResolver.resolve_defense_preview(
 		candidate, normalized
 	)
+	if choice.is_empty():
+		choice = AIDefenseLogic.choose(candidate, normalized)
 	var reduction: int = 0
 	var defense_bonus: int = 0
 	if not defense["blocked"] and not str(choice.get("instance_id", "")).is_empty():
@@ -54,9 +58,13 @@ static func resolve_immediate(
 			candidate, normalized, choice["instance_id"], str(choice.get("discard_card_id", ""))
 		)
 		if not chosen["ok"]:
-			return _failure(state, chosen["error"])
+			return CombatResult.failure(state, chosen["error"])
 		reduction = chosen["reduction"]
 		defense_bonus = chosen["nal_bonus"]
+		if AIFactionPolicy.enabled(candidate, normalized["target_id"]):
+			FactionEffectLog.append(candidate, normalized["target_id"], chosen["blocker"], "defense_choice", {
+				"instance_id": choice["instance_id"], "discard_card_id": str(choice.get("discard_card_id", "")),
+			})
 		if chosen["blocked"]:
 			defense.merge({"blocked": true, "blocker": chosen["blocker"]}, true)
 	var effect: Dictionary = CombatEffectResolver.preview_effect(
@@ -93,7 +101,7 @@ static func resolve_immediate(
 		candidate, result["resolved_attack_event"]
 	)
 	if not contract_result["ok"]:
-		return _failure(state, contract_result["error"])
+		return CombatResult.failure(state, contract_result["error"])
 	candidate = contract_result["state"]
 	result["contract_results"] = [contract_result]
 	result["contract_hook_events"] = [
@@ -109,7 +117,7 @@ static func resolve_immediate(
 			candidate, result["resolved_attack_event"]
 		)
 		if not contact_result["ok"]:
-			return _failure(state, contact_result["error"])
+			return CombatResult.failure(state, contact_result["error"])
 		candidate = contact_result["state"]
 		result["contact_results"] = (
 			[contact_result]
@@ -123,11 +131,16 @@ static func resolve_immediate(
 	result["log_entries"] = candidate["combat_log"].slice(log_start)
 	RitualDecision.offer(candidate, normalized, effect, defense["blocked"])
 	HoldingDecision.offer(candidate, normalized, effect, defense["blocked"])
+	var followup: Dictionary = AIFollowupLogic.resolve(candidate, normalized, effect, defense["blocked"])
+	if not followup["ok"]: return CombatResult.failure(state, followup["error"])
+	candidate = followup["state"]
+	result["state"] = candidate
+	result["log_entries"] = candidate["combat_log"].slice(log_start)
 	var final_validation: Dictionary = GameStateValidator.validate_game_state(
 		candidate
 	)
 	if not final_validation["ok"]:
-		return _failure(state, final_validation["error"])
+		return CombatResult.failure(state, final_validation["error"])
 	return result
 
 
@@ -141,7 +154,7 @@ static func discard_war_card(
 		state, player_id, card_id
 	)
 	if not validation["ok"]:
-		return _failure(state, validation["error"])
+		return CombatResult.failure(state, validation["error"])
 	var candidate: Dictionary = state.duplicate(true)
 	var player: Dictionary = AttackValidator.find_player(
 		candidate, player_id
@@ -156,7 +169,7 @@ static func discard_war_card(
 		candidate
 	)
 	if not final_validation["ok"]:
-		return _failure(state, final_validation["error"])
+		return CombatResult.failure(state, final_validation["error"])
 	return {
 		"ok": true,
 		"error": ValidationErrors.OK,
@@ -232,7 +245,3 @@ static func _result(
 		"log_entries": [],
 		"state": state,
 	}
-
-
-static func _failure(state: Dictionary, error: String) -> Dictionary:
-	return CombatResult.failure(state, error)

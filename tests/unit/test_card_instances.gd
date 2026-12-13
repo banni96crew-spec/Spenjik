@@ -157,9 +157,11 @@ func test_normal_ai_turn_selects_one_of_two_identical_targets() -> void:
 	var valid: Array = options["options"].filter(func(item: Dictionary) -> bool:
 		return item["target_id"] == HUMAN and item["card_id"] == GameIds.CARD_SABOTEUR
 	)
-	assert_eq(valid.size(), 1)
+	assert_eq(valid.size(), 2)
 	if not valid.is_empty():
-		var payload: Dictionary = AIActionLogic.build_payload_from_option(valid[0])
+		var chosen: Dictionary = AIActionLogic.choose_attack_option(state, valid)
+		assert_eq(chosen["random"], state["random"])
+		var payload: Dictionary = AIActionLogic.build_payload_from_option(chosen["option"])
 		assert_false(payload["target_instance_id"].is_empty())
 		var result: Dictionary = CombatEngine.resolve_attack(state, payload)
 		assert_true(result["ok"], str(result.get("error")))
